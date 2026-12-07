@@ -1,0 +1,39 @@
+<?php
+
+use App\Http\Controllers\AdminContratoController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExpedienteController;
+use App\Http\Controllers\MarketingFichaController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn() => redirect()->route('login'));
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Módulo de Expedientes (Asesores, Administración y Gerencia)
+    Route::get('/expedientes', [ExpedienteController::class, 'index'])->name('expedientes.index');
+    Route::get('/expedientes/crear', [ExpedienteController::class, 'create'])->name('expedientes.create');
+    Route::post('/expedientes', [ExpedienteController::class, 'store'])->name('expedientes.store');
+    Route::get('/expedientes/{expediente}', [ExpedienteController::class, 'show'])->name('expedientes.show');
+    Route::post('/expedientes/{expediente}/documentos/{documentoId}', [ExpedienteController::class, 'subirDocumento'])->name('expedientes.subir_doc');
+    Route::get('/expedientes/documento/{docId}/ver', [ExpedienteController::class, 'verDocumento'])->name('expedientes.ver_doc');
+    Route::post('/expedientes/{expediente}/enviar-revision', [ExpedienteController::class, 'enviarRevision'])->name('expedientes.enviar_revision');
+
+    // Módulo Administrativo (Titulación / Recepción): Solo Contratos Legales
+    Route::post('/admin/documentos/{docId}/dictaminar', [AdminContratoController::class, 'dictaminarDocumento'])->name('admin.dictaminar_doc');
+    Route::get('/admin/expedientes/{expediente}/contrato-pdf', [AdminContratoController::class, 'descargarPdf'])->name('admin.contrato_pdf');
+    Route::get('/admin/expedientes/{expediente}/contrato-word', [AdminContratoController::class, 'descargarWord'])->name('admin.contrato_word');
+
+    // Módulo de Marketing: Fichas Globales y Fichas Técnicas
+    Route::get('/marketing/fichas', [MarketingFichaController::class, 'index'])->name('marketing.fichas.index');
+    Route::get('/marketing/fichas/{expediente}/editar', [MarketingFichaController::class, 'edit'])->name('marketing.fichas.edit');
+    Route::post('/marketing/fichas/{expediente}', [MarketingFichaController::class, 'update'])->name('marketing.fichas.update');
+    Route::get('/marketing/fichas/{expediente}/pdf-global', [MarketingFichaController::class, 'descargarFichaGlobal'])->name('marketing.fichas.pdf_global');
+    Route::get('/marketing/fichas/{expediente}/pdf-tecnica', [MarketingFichaController::class, 'descargarFichaTecnica'])->name('marketing.fichas.pdf_tecnica');
+});
