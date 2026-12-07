@@ -65,7 +65,7 @@
         </tr>
         <tr>
             <td><span class="label">Régimen Condominal:</span> {{ $exp->regimen_condominal ? 'SÍ' : 'NO' }}</td>
-            <td colspan="2"><span class="label">Gravamen:</span> {{ $exp->tiene_gravamen ? 'SÍ ($'.number_format($exp->monto_gravamen, 2).' - '.$exp->institucion_gravamen.')' : 'SIN GRAVAMEN' }}</td>
+            <td colspan="2"><span class="label">Gravamen:</span> {{ $exp->tiene_gravamen ? 'SÍ ($'.number_format((float) $exp->monto_gravamen, 2).' - '.$exp->institucion_gravamen.')' : 'SIN GRAVAMEN' }}</td>
         </tr>
         <tr>
             <td><span class="label">Internet en zona:</span> {{ $exp->proveedor_internet ?? 'N/A' }}</td>
@@ -120,7 +120,7 @@
             de <strong>{{ $exp->ciudad_notaria ?? 'Querétaro' }}</strong>, inscrita en el Registro Público de la Propiedad bajo la Partida/Folio <strong>{{ $exp->partida_rpp ?? '__________' }}</strong>.
         </p>
         <p>
-            <strong>II.</strong> Manifiesta que el inmueble {{ $exp->tiene_gravamen ? 'reporta un gravamen por $'.number_format($exp->monto_gravamen, 2).' MXN a favor de '.$exp->institucion_gravamen : 'se encuentra libre de todo gravamen' }},
+            <strong>II.</strong> Manifiesta que el inmueble {{ $exp->tiene_gravamen ? 'reporta un gravamen por $'.number_format((float) $exp->monto_gravamen, 2).' MXN a favor de '.$exp->institucion_gravamen : 'se encuentra libre de todo gravamen' }},
             con Clave Catastral <strong>{{ $exp->clave_catastral ?? '__________' }}</strong>, superficie de terreno de <strong>{{ $exp->superficie_terreno ?? '___' }} m²</strong> y construcción de <strong>{{ $exp->superficie_construccion ?? '___' }} m²</strong>.
         </p>
 

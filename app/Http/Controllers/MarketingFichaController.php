@@ -7,6 +7,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class MarketingFichaController extends Controller
 {
@@ -110,7 +111,7 @@ class MarketingFichaController extends Controller
             'exp' => $expediente,
         ])->setPaper([0, 0, 595.28, 1050], 'portrait');
 
-        $nombre = 'FICHA_GLOBAL_' . strtoupper(str_replace(' ', '_', $expediente->inmueble_titulo)) . '.pdf';
+        $nombre = 'FICHA_GLOBAL_' . $this->tituloArchivo($expediente) . '.pdf';
         return $pdf->download($nombre);
     }
 
@@ -126,7 +127,17 @@ class MarketingFichaController extends Controller
             'beneficios' => $beneficios,
         ])->setPaper('letter', 'portrait');
 
-        $nombre = 'FICHA_TECNICA_' . strtoupper(str_replace(' ', '_', $expediente->inmueble_titulo)) . '.pdf';
+        $nombre = 'FICHA_TECNICA_' . $this->tituloArchivo($expediente) . '.pdf';
         return $pdf->download($nombre);
+    }
+
+    /**
+     * Título apto para nombre de archivo: un '/' o '\\' en el título (ej. "Casa 3/2") rompe la descarga.
+     */
+    private function tituloArchivo(Expediente $expediente): string
+    {
+        $titulo = Str::upper(Str::slug($expediente->inmueble_titulo ?: 'EXP-' . $expediente->id, '_'));
+
+        return $titulo !== '' ? $titulo : 'EXP-' . $expediente->id;
     }
 }

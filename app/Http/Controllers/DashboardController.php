@@ -14,7 +14,7 @@ class DashboardController extends Controller
         // Métricas generales para el tablero según rol
         $expedientesQuery = DB::table('expedientes');
         if ($user->rol === 'asesor') {
-            $expedientesQuery->where('asesor_id', $user->id);
+            $expedientesQuery->where('user_id', $user->id);
         }
 
         $stats = [
@@ -28,11 +28,13 @@ class DashboardController extends Controller
             'leads_totales'     => DB::table('landing_leads')->count(),
         ];
 
+        // leftJoin: los expedientes capturados desde el formulario no tienen tipo_tramite_id,
+        // con join interno desaparecían del tablero.
         $ultimosExpedientes = DB::table('expedientes')
-            ->join('tipo_tramites', 'expedientes.tipo_tramite_id', '=', 'tipo_tramites.id')
-            ->join('users', 'expedientes.asesor_id', '=', 'users.id')
+            ->leftJoin('tipo_tramites', 'expedientes.tipo_tramite_id', '=', 'tipo_tramites.id')
+            ->leftJoin('users', 'expedientes.user_id', '=', 'users.id')
             ->select('expedientes.*', 'tipo_tramites.nombre as tramite_nombre', 'users.name as asesor_nombre')
-            ->when($user->rol === 'asesor', fn($q) => $q->where('expedientes.asesor_id', $user->id))
+            ->when($user->rol === 'asesor', fn($q) => $q->where('expedientes.user_id', $user->id))
             ->orderByDesc('expedientes.created_at')
             ->limit(8)
             ->get();

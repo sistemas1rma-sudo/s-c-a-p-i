@@ -5,14 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Expediente;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use App\Models\ExpedienteDocumento;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ExpedienteController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
+        abort_unless($user->puedeOperarExpedientes(), 403);
 
         $expedientes = Expediente::with('asesor')
             ->when($user->rol === 'asesor', fn($q) => $q->where('user_id', $user->id))
@@ -24,11 +26,15 @@ class ExpedienteController extends Controller
 
     public function create()
     {
+        abort_unless(Auth::user()->puedeOperarExpedientes(), 403);
+
         return view('expedientes.create');
     }
 
     public function store(Request $request)
     {
+        abort_unless(Auth::user()->puedeOperarExpedientes(), 403);
+
         $validated = $request->validate([
             'tipo_operacion' => 'required|in:exclusiva_venta,no_exclusiva_venta,renta',
             'folio_crm' => 'nullable|string|max:50',
@@ -80,14 +86,20 @@ class ExpedienteController extends Controller
         ]);
 
         $validated['user_id'] = auth()->id();
-        $validated['estatus'] = 'borrador';
-        $validated['folio'] = $validated['folio_crm'] ?? 'EXP-' . now()->format('YmdHis');
+        // 'borrador' no existe en el enum de la columna; el estatus inicial válido es EN_INTEGRACION
+        $validated['estatus'] = Expediente::ESTATUS_EN_INTEGRACION;
+        // La columna tiene default 'INE' pero es NOT NULL: no enviar null
+        $validated['tipo_identificacion'] = $validated['tipo_identificacion'] ?? 'INE';
         $validated['monto_operacion'] = $validated['precio_inmueble'] ?? 0;
+        $validated['folio'] = 'TMP-' . Str::uuid(); // se reemplaza por el folio definitivo tras crear
         $validated['tiene_gravamen'] = $request->boolean('tiene_gravamen');
         $validated['regimen_condominal'] = $request->boolean('regimen_condominal');
         $validated['con_muebles'] = $request->boolean('con_muebles');
 
         $expediente = Expediente::create($validated);
+
+        // Folio interno único (folio_crm puede repetirse y 'folio' es UNIQUE)
+        $expediente->update(['folio' => 'EXP-' . now()->format('Y') . '-' . str_pad($expediente->id, 4, '0', STR_PAD_LEFT)]);
 
         // Crear checklist base automático
         $documentosBase = [
@@ -114,9 +126,7 @@ class ExpedienteController extends Controller
     public function show(Expediente $expediente)
     {
         $user = Auth::user();
-        if ($user->rol === 'asesor' && $expediente->user_id !== $user->id) {
-            abort(403, 'No tienes permiso para ver este expediente.');
-        }
+        abort_unless($expediente->esVisiblePara($user), 403, 'No tienes permiso para ver este expediente.');
 
         $expediente->load('asesor', 'documentos');
         return view('expedientes.show', compact('expediente', 'user'));
@@ -124,39 +134,60 @@ class ExpedienteController extends Controller
 
     public function subirDocumento(Request $request, Expediente $expediente, $documentoId)
     {
+        abort_unless($expediente->esVisiblePara(Auth::user()), 403);
+
         $request->validate([
             'archivo' => 'required|file|mimes:pdf,jpg,jpeg,png|max:15360',
         ]);
 
         $doc = $expediente->documentos()->findOrFail($documentoId);
 
+        if ($doc->estatus === 'aprobado') {
+            return back()->with('error', 'El documento ya fue aprobado por Administración y no puede reemplazarse.');
+        }
+
         if ($doc->ruta_archivo) {
             Storage::delete($doc->ruta_archivo);
         }
 
-        $ruta = $request->file('archivo')->store("expedientes/EXP-{$expediente->id}");
+        $archivo = $request->file('archivo');
+        $ruta = $archivo->store("expedientes/EXP-{$expediente->id}");
 
         $doc->update([
             'ruta_archivo' => $ruta,
-            'nombre_original' => $request->file('archivo')->getClientOriginalName(),
+            'nombre_original' => $archivo->getClientOriginalName(),
+            'peso_kb' => (int) ceil($archivo->getSize() / 1024),
             'estatus' => 'pendiente',
             'observacion_admin' => null,
         ]);
+
+        $expediente->recalcularAvance();
 
         return back()->with('success', "Documento '{$doc->nombre_documento}' cargado correctamente.");
     }
 
     public function verDocumento($docId)
     {
-        $doc = DB::table('expediente_documentos')->where('id', $docId)->first();
-        abort_if(!$doc || !Storage::exists($doc->ruta_archivo), 404);
+        $doc = ExpedienteDocumento::with('expediente')->findOrFail($docId);
+        abort_unless($doc->expediente && $doc->expediente->esVisiblePara(Auth::user()), 403);
+        abort_if(!$doc->ruta_archivo || !Storage::exists($doc->ruta_archivo), 404);
 
         return Storage::response($doc->ruta_archivo, $doc->nombre_original);
     }
 
     public function enviarRevision(Expediente $expediente)
     {
-        $expediente->update(['estatus' => 'EN_REVISION_ADMIN']);
+        abort_unless($expediente->esVisiblePara(Auth::user()), 403);
+
+        if (!in_array($expediente->estatus, [Expediente::ESTATUS_EN_INTEGRACION, Expediente::ESTATUS_CON_OBSERVACIONES], true)) {
+            return back()->with('error', 'El expediente no puede turnarse a revisión en su estatus actual.');
+        }
+
+        if (!$expediente->documentos()->whereNotNull('ruta_archivo')->exists()) {
+            return back()->with('error', 'Carga al menos un documento antes de turnar el expediente.');
+        }
+
+        $expediente->update(['estatus' => Expediente::ESTATUS_EN_REVISION]);
 
         return back()->with('success', 'Expediente turnado a Titulación y Recepción para revisión.');
     }

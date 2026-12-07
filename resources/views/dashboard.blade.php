@@ -57,13 +57,13 @@
                     <tbody class="divide-y divide-stone-200">
                         @forelse($ultimosExpedientes as $exp)
                             <tr class="hover:bg-stone-50">
-                                <td class="px-6 py-3.5 font-bold text-[#1C2020]">{{ $exp->folio }}</td>
+                                <td class="px-6 py-3.5 font-bold text-[#1C2020]">{{ $exp->folio_crm ?? $exp->folio ?? 'EXP-' . $exp->id }}</td>
                                 <td class="px-6 py-3.5">
                                     <span class="px-2.5 py-0.5 text-xs font-bold rounded bg-[#1C2020] text-[#CCB203]">
-                                        {{ $exp->tramite_nombre }}
+                                        {{ $exp->tramite_nombre ?? str_replace('_', ' ', ucfirst($exp->tipo_operacion ?? '—')) }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-3.5 text-xs text-[#3D3839]">{{ $exp->asesor_nombre }}</td>
+                                <td class="px-6 py-3.5 text-xs text-[#3D3839]">{{ $exp->asesor_nombre ?? 'N/A' }}</td>
                                 <td class="px-6 py-3.5 w-36">
                                     <div class="w-full bg-[#DEE0E1] rounded-full h-2">
                                         <div class="bg-[#CCB203] h-2 rounded-full" style="width: {{ $exp->porcentaje_avance }}%"></div>
