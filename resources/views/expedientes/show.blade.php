@@ -81,7 +81,7 @@
                 <p class="text-xs text-[#DEE0E1]">Carga comercial y revisión jurídica por documento</p>
             </div>
 
-            @if($subidosDocs > 0 && $expediente->estatus !== 'EN_REVISION_ADMIN')
+            @if($subidosDocs > 0 && in_array($expediente->estatus, ['EN_INTEGRACION', 'CON_OBSERVACIONES']))
                 <form method="POST" action="{{ route('expedientes.enviar_revision', $expediente->id) }}">
                     @csrf
                     <button type="submit" class="bg-[#CCB203] hover:bg-[#B8AD62] text-[#1C2020] font-bold text-xs px-4 py-2.5 rounded-lg shadow transition">
