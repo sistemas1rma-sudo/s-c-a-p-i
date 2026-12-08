@@ -6,7 +6,7 @@
     $esNueva = ! $ficha->exists;
     $siNo = FichaMarketing::OPCIONES_SI_NO;
 
-    // [campo, etiqueta, tipo|opciones, ancho completo]
+    // [campo, etiqueta, tipo|opciones, ancho completo, placeholder]
     $grupos = [
         '01 · Datos generales' => [
             ['nombre', 'Nombre / referencia *', 'text'],
@@ -17,37 +17,45 @@
             ['domicilio', 'Domicilio público', 'text'],
             ['url_google_maps', 'Enlace Google Maps', 'url'],
             ['incluye_mantenimiento', 'Incluye mantenimiento', $siNo],
-            ['telefono_contacto', 'Teléfono comercial (WhatsApp)', 'tel'],
+            ['costo_mantenimiento', 'Costo de mantenimiento', 'text', false, 'Ej. $1,200'],
+            ['telefono_contacto', 'Teléfono / WhatsApp del asesor', 'tel', false, 'Ej. 442-551-5347'],
             ['url_video', 'Enlace de video', 'url'],
             ['url_fotos', 'Enlace de fotos compartidas', 'url'],
             ['url_descripcion', 'Enlace de descripción', 'url'],
         ],
         '02 · Características' => [
-            ['recamaras', 'Recámaras', 'integer'],
-            ['banos', 'Baños', 'number'],
-            ['estacionamientos', 'Estacionamientos', 'integer'],
+            ['terreno_m2', 'T2 · Terreno m²', 'number'],
+            ['construccion_m2', 'M2 · Construcción m²', 'number'],
+            ['prototipo', 'Prototipo', 'text', false, 'Ej. Galeta'],
+            ['recamaras', 'Habitaciones', 'integer'],
+            ['banos', 'Baños', 'number', false, 'Ej. 2.5'],
+            ['estacionamientos', 'Cocheras / estacionamientos', 'integer'],
+            ['materiales', 'Materiales', 'text', false, 'Ej. Concreto'],
             ['plantas', 'Plantas', 'integer'],
-            ['terreno_m2', 'Terreno m²', 'number'],
-            ['construccion_m2', 'Construcción m²', 'number'],
             ['condominio', 'Condominio', $siNo],
             ['amueblado', 'Amueblado', $siNo],
-            ['acepta_mascotas', 'Acepta mascotas', $siNo],
-            ['cupo_maximo', 'Cupo máximo', 'integer'],
-            ['caracteristicas', 'Características (una por línea)', 'textarea', true],
-            ['amenidades', 'Amenidades (una por línea)', 'textarea', true],
+            ['descripcion', 'Descripción para la Ficha Técnica (separa los párrafos con una línea en blanco)', 'textarea', true],
+            ['caracteristicas', 'Características (una por línea · generan los íconos de la Ficha Global)', 'textarea', true],
+            ['amenidades', 'Amenidades (una por línea · cada una lleva ícono en la Ficha Técnica)', 'textarea', true, "Ej.\nÁrea para eventos\nAlberca\nGym\nAcceso controlado"],
         ],
-        '03 · Contrato y servicios' => [
-            ['uso_inmueble', 'Uso del inmueble', 'text'],
-            ['vigencia_minima', 'Vigencia mínima', 'text'],
-            ['aval_sin_poliza', 'Aval sin póliza', $siNo],
-            ['penalizacion_anticipada', 'Penalización anticipada', $siNo],
-            ['forma_pago', 'Forma de pago', 'text'],
-            ['plazo_gracia', 'Plazo de gracia', 'text'],
-            ['poliza_juridica', 'Póliza jurídica', 'text'],
-            ['facturacion', 'Facturación', $siNo],
-            ['internet', 'Internet', 'text'],
-            ['agua', 'Agua', 'text'],
-            ['gas', 'Gas', 'text'],
+        '03 · Perfil del arrendatario' => [
+            ['acepta_mascotas', '¿Acepta mascotas?', 'text', false, 'Ej. Sí (1 mediana)'],
+            ['acepta_ninos', '¿Acepta niños?', 'text', false, 'Ej. Sí'],
+            ['perfil_profesional', 'Perfil profesional', 'text', false, 'Ej. Familia - ejecutivos'],
+            ['cupo_maximo', 'Ocupación máxima (personas)', 'integer'],
+        ],
+        '04 · Contrato y servicios' => [
+            ['uso_inmueble', 'Uso del inmueble', 'text', false, 'Ej. Habitacional'],
+            ['vigencia_minima', 'Vigencia mínima', 'text', false, 'Ej. 1 año'],
+            ['aval_sin_poliza', '¿Acepta aval sin póliza?', $siNo],
+            ['penalizacion_anticipada', 'Penalización por terminación anticipada', 'text', false, 'Ej. 2 meses'],
+            ['forma_pago', '¿Pago a cuenta o efectivo?', 'text', false, 'Ej. Cuenta'],
+            ['plazo_gracia', 'Plazo de gracia', 'text', false, 'Ej. 2 días'],
+            ['poliza_juridica', 'Póliza jurídica', 'text', false, 'Opcional. Ej. Sí, 35%'],
+            ['facturacion', '¿Puede facturar?', $siNo],
+            ['internet', 'Internet dentro de la zona', 'text', false, 'Ej. Telmex'],
+            ['agua', 'Servicio de agua', 'text', false, 'Ej. Sí'],
+            ['gas', 'Servicio de gas', 'text', false, 'Ej. Estacionario'],
         ],
     ];
 
@@ -98,7 +106,7 @@
                     <h3 class="text-sm font-bold uppercase text-[#1C2020] border-b-2 border-[#CCB203] pb-2 mb-4">{{ $titulo }}</h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         @foreach($campos as $def)
-                            @php [$campo, $etiqueta, $tipo] = $def; $completo = $def[3] ?? false; @endphp
+                            @php [$campo, $etiqueta, $tipo] = $def; $completo = $def[3] ?? false; $ayuda = $def[4] ?? null; @endphp
                             <label class="block {{ $completo ? 'md:col-span-3' : '' }}">
                                 <span class="block text-xs font-bold uppercase text-[#3D3839]">{{ $etiqueta }}</span>
                                 @if(is_array($tipo))
@@ -108,14 +116,14 @@
                                         @endforeach
                                     </select>
                                 @elseif($tipo === 'textarea')
-                                    <textarea name="{{ $campo }}" rows="5" class="{{ $input }}">{{ $valor($campo) }}</textarea>
+                                    <textarea name="{{ $campo }}" rows="5" class="{{ $input }}" @if($ayuda) placeholder="{{ $ayuda }}" @endif>{{ $valor($campo) }}</textarea>
                                 @else
                                     <input
                                         name="{{ $campo }}"
                                         value="{{ $valor($campo) }}"
                                         type="{{ in_array($tipo, ['integer', 'number']) ? 'number' : $tipo }}"
                                         @if($tipo === 'integer') min="0" step="1" @elseif($tipo === 'number') min="0" step="any" @endif
-                                        @if($tipo === 'url') placeholder="https://…" @endif
+                                        @if($tipo === 'url') placeholder="https://…" @elseif($ayuda) placeholder="{{ $ayuda }}" @endif
                                         @if($campo === 'nombre') required maxlength="255" @endif
                                         @if($campo === 'precio') required @endif
                                         class="{{ $input }}">
@@ -127,56 +135,86 @@
             @endforeach
 
             <!-- Beneficios de la ubicación -->
+            @php
+                $llenas = collect($beneficios)->filter(fn ($b) => trim($b['lugar']) !== '' || old('ben_lugar') !== null)->count();
+                $visibles = max($llenas + 3, 8);
+            @endphp
             <div class="bg-white p-6 rounded-xl border border-stone-300 shadow-sm">
-                <h3 class="text-sm font-bold uppercase text-[#1C2020] border-b-2 border-[#CCB203] pb-2 mb-1">04 · Beneficios de la ubicación</h3>
-                <p class="text-xs text-stone-500 mb-4">Solo datos verificados. Las filas vacías no se guardan.</p>
+                <h3 class="text-sm font-bold uppercase text-[#1C2020] border-b-2 border-[#CCB203] pb-2 mb-1">05 · Beneficios de la ubicación</h3>
+                <p class="text-xs text-stone-500 mb-4">Solo datos verificados. En la Ficha Técnica se agrupan por categoría, en el orden en que los captures. Las filas sin lugar no se guardan.</p>
+                <datalist id="categorias-beneficios">
+                    @foreach(config('rma.categorias_beneficios') as $cat)
+                        <option value="{{ $cat }}">
+                    @endforeach
+                </datalist>
                 <div class="grid grid-cols-12 gap-2 text-[11px] font-bold uppercase text-[#3D3839] mb-1">
-                    <span class="col-span-6">Lugar / vialidad</span><span class="col-span-3">Distancia</span><span class="col-span-3">Tiempo</span>
+                    <span class="col-span-3">Categoría</span><span class="col-span-5">Lugar / vialidad</span><span class="col-span-2">Distancia</span><span class="col-span-2">Tiempo</span>
                 </div>
-                <div class="space-y-2">
+                <div id="beneficios" class="space-y-2">
                     @foreach($beneficios as $i => $b)
-                        <div class="grid grid-cols-12 gap-2">
-                            <input type="text" name="ben_lugar[]" value="{{ old("ben_lugar.$i", $b['lugar']) }}" placeholder="Ej. Autopista México–Querétaro 57" class="col-span-6 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs">
-                            <input type="text" name="ben_km[]" value="{{ old("ben_km.$i", $b['km']) }}" placeholder="Ej. 2 km" class="col-span-3 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs">
-                            <input type="text" name="ben_tiempo[]" value="{{ old("ben_tiempo.$i", $b['tiempo']) }}" placeholder="Ej. 5 min" class="col-span-3 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs">
+                        <div class="fila-beneficio grid grid-cols-12 gap-2 {{ $i >= $visibles ? 'hidden' : '' }}">
+                            <input type="text" name="ben_categoria[]" list="categorias-beneficios" value="{{ old("ben_categoria.$i", $b['categoria'] ?? '') }}" placeholder="Ej. Vialidades" class="col-span-3 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs">
+                            <input type="text" name="ben_lugar[]" value="{{ old("ben_lugar.$i", $b['lugar']) }}" placeholder="Ej. Circuito Universidades" class="col-span-5 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs">
+                            <input type="text" name="ben_km[]" value="{{ old("ben_km.$i", $b['km']) }}" placeholder="Ej. 2.5 km" class="col-span-2 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs">
+                            <input type="text" name="ben_tiempo[]" value="{{ old("ben_tiempo.$i", $b['tiempo']) }}" placeholder="Ej. 6 min" class="col-span-2 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs">
                         </div>
                     @endforeach
                 </div>
+                <button type="button" id="mas-beneficios" class="mt-3 text-xs font-bold text-[#1C2020] underline">+ Agregar más filas</button>
             </div>
 
             <!-- Fotografías -->
             <div class="bg-white p-6 rounded-xl border border-stone-300 shadow-sm">
-                <h3 class="text-sm font-bold uppercase text-[#1C2020] border-b-2 border-[#CCB203] pb-2 mb-1">05 · Fotografías originales</h3>
-                <p class="text-xs text-stone-500 mb-4">La primera foto es la portada; la 2.ª y 3.ª aparecen en la Ficha Global. Las fotografías no se modifican.</p>
+                <h3 class="text-sm font-bold uppercase text-[#1C2020] border-b-2 border-[#CCB203] pb-2 mb-1">06 · Fotografías e imágenes</h3>
 
-                @if(count($ficha->fotos ?? []))
-                    <div id="fotos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-5">
-                        @foreach($ficha->fotosOrdenadas() as $i => $ruta)
-                            <div class="foto rounded-lg border-2 p-1.5 text-center {{ $i === 0 ? 'border-[#CCB203]' : 'border-stone-200' }}">
-                                <input type="hidden" name="orden[]" value="{{ $ruta }}">
-                                <img src="{{ route('marketing.propias.foto', [$ficha, $i]) }}" alt="Foto {{ $i + 1 }}" class="w-full h-28 object-cover rounded">
-                                <label class="mt-1 flex items-center justify-center gap-1 text-[11px] font-bold">
-                                    <input type="radio" name="portada" value="{{ $ruta }}" @checked($i === 0)> Portada
-                                </label>
-                                <div class="mt-1 flex justify-center gap-1">
-                                    <button type="button" data-mover="-1" class="px-2 py-0.5 text-xs rounded bg-stone-100 hover:bg-stone-200" title="Mover antes">←</button>
-                                    <button type="button" data-mover="1" class="px-2 py-0.5 text-xs rounded bg-stone-100 hover:bg-stone-200" title="Mover después">→</button>
-                                </div>
-                                <label class="mt-1 flex items-center justify-center gap-1 text-[11px] text-red-700">
-                                    <input type="checkbox" name="quitar[]" value="{{ $ruta }}"> Quitar
-                                </label>
-                            </div>
-                        @endforeach
+                <!-- Guía: qué imagen va en cada ficha -->
+                <div class="my-4 grid md:grid-cols-2 gap-3 text-xs">
+                    <div class="rounded-lg border border-stone-300 p-3">
+                        <p class="font-bold uppercase text-[#1C2020] mb-2">📣 Ficha Global</p>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="rounded bg-[#1C2020] text-white p-2"><span class="block text-lg font-black text-[#CCB203]">#1</span>Portada<br><span class="text-[10px] text-stone-300">foto grande</span></div>
+                            <div class="rounded bg-[#1C2020] text-white p-2"><span class="block text-lg font-black text-[#CCB203]">#2</span>Recuadro<br>FOTOS</div>
+                            <div class="rounded bg-[#1C2020] text-white p-2"><span class="block text-lg font-black text-[#CCB203]">#3</span>Recuadro<br>VIDEO</div>
+                        </div>
                     </div>
-                @endif
+                    <div class="rounded-lg border border-stone-300 p-3">
+                        <p class="font-bold uppercase text-[#1C2020] mb-2">📐 Ficha Técnica</p>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="rounded bg-[#CCB203] text-[#1C2020] p-2"><span class="block text-lg font-black">🗺️</span>Imagen de mapa<br><span class="text-[10px]">recuadro de ubicación</span></div>
+                            <div class="col-span-2 rounded border border-dashed border-stone-300 p-2 text-stone-500 flex items-center">No usa fotografías. Si no subes mapa, se dibuja un mapa genérico con enlace a Google Maps.</div>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-xs text-stone-500 mb-4">Cada foto muestra su número y dónde aparecerá. Usa ← → o “Portada” para cambiar el orden; las etiquetas se actualizan al momento. Las fotos #4 en adelante solo se guardan como respaldo.</p>
+
+                <div id="fotos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-5">
+                    @foreach($ficha->fotosOrdenadas() as $i => $ruta)
+                        <div class="foto rounded-lg border-2 p-1.5 text-center border-stone-200" data-existente="1">
+                            <div class="etiqueta mb-1 rounded px-1 py-0.5 text-[10px] font-bold leading-tight"></div>
+                            <input type="hidden" name="orden[]" value="{{ $ruta }}">
+                            <img src="{{ route('marketing.propias.foto', [$ficha, $i]) }}" alt="Foto {{ $i + 1 }}" class="w-full h-28 object-cover rounded">
+                            <label class="mt-1 flex items-center justify-center gap-1 text-[11px] font-bold">
+                                <input type="radio" name="portada" value="{{ $ruta }}" @checked($i === 0)> Portada
+                            </label>
+                            <div class="mt-1 flex justify-center gap-1">
+                                <button type="button" data-mover="-1" class="px-2 py-0.5 text-xs rounded bg-stone-100 hover:bg-stone-200" title="Mover antes">←</button>
+                                <button type="button" data-mover="1" class="px-2 py-0.5 text-xs rounded bg-stone-100 hover:bg-stone-200" title="Mover después">→</button>
+                            </div>
+                            <label class="mt-1 flex items-center justify-center gap-1 text-[11px] text-red-700">
+                                <input type="checkbox" name="quitar[]" value="{{ $ruta }}"> Quitar
+                            </label>
+                        </div>
+                    @endforeach
+                </div>
 
                 <label class="block">
-                    <span class="block text-xs font-bold uppercase text-[#3D3839]">Agregar fotografías (JPG, PNG o WEBP · máx. 10 MB c/u)</span>
-                    <input type="file" name="fotos_nuevas[]" accept="image/jpeg,image/png,image/webp" multiple class="mt-1 text-xs">
+                    <span class="block text-xs font-bold uppercase text-[#3D3839]">Agregar fotografías (JPG, PNG o WEBP · máx. 10 MB c/u · se agregan al final)</span>
+                    <input type="file" id="fotos-nuevas" name="fotos_nuevas[]" accept="image/jpeg,image/png,image/webp" multiple class="mt-1 text-xs">
                 </label>
+                <div id="fotos-nuevas-vista" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3"></div>
 
                 <div class="mt-5 pt-4 border-t border-stone-200">
-                    <span class="block text-xs font-bold uppercase text-[#3D3839]">Imagen del mapa de ubicación (opcional, para la Ficha Técnica)</span>
+                    <span class="block text-xs font-bold uppercase text-[#3D3839]">🗺️ Imagen del mapa · Ficha Técnica, recuadro de ubicación (opcional)</span>
                     @if($ficha->foto_mapa)
                         <div class="mt-2 flex items-center gap-4">
                             <img src="{{ route('marketing.propias.mapa', $ficha) }}" alt="Mapa" class="h-24 rounded border border-stone-300">
@@ -206,16 +244,78 @@
     </div>
 
     <script>
-        // Reordenar fotografías sin recargar: mueve la tarjeta y su input oculto "orden[]"
-        document.getElementById('fotos')?.addEventListener('click', (e) => {
-            const boton = e.target.closest('[data-mover]');
-            if (!boton) return;
-            const tarjeta = boton.closest('.foto');
-            if (boton.dataset.mover === '-1' && tarjeta.previousElementSibling) {
-                tarjeta.parentNode.insertBefore(tarjeta, tarjeta.previousElementSibling);
-            } else if (boton.dataset.mover === '1' && tarjeta.nextElementSibling) {
-                tarjeta.parentNode.insertBefore(tarjeta.nextElementSibling, tarjeta);
+        (() => {
+            const USOS = @json(App\Models\FichaMarketing::USO_FOTOS);
+            const fotos = document.getElementById('fotos');
+            const vistaNuevas = document.getElementById('fotos-nuevas-vista');
+
+            // Etiqueta cada foto con su número y la sección donde se usará
+            function etiquetar() {
+                let n = 0;
+                const pintar = (tarjeta, quitada) => {
+                    const et = tarjeta.querySelector('.etiqueta');
+                    if (quitada) {
+                        et.textContent = 'Se eliminará al guardar';
+                        et.className = 'etiqueta mb-1 rounded px-1 py-0.5 text-[10px] font-bold leading-tight bg-red-100 text-red-800';
+                        tarjeta.classList.add('opacity-50');
+                        tarjeta.classList.replace('border-[#CCB203]', 'border-stone-200');
+                        return;
+                    }
+                    const uso = USOS[n];
+                    et.textContent = '#' + (n + 1) + ' · ' + (uso || 'Respaldo (no aparece en fichas)');
+                    et.className = 'etiqueta mb-1 rounded px-1 py-0.5 text-[10px] font-bold leading-tight ' +
+                        (uso ? 'bg-[#1C2020] text-[#CCB203]' : 'bg-stone-100 text-stone-500');
+                    tarjeta.classList.remove('opacity-50');
+                    tarjeta.classList.toggle('border-[#CCB203]', n === 0);
+                    tarjeta.classList.toggle('border-stone-200', n !== 0);
+                    const radio = tarjeta.querySelector('input[type=radio]');
+                    if (radio) radio.checked = n === 0;
+                    n++;
+                };
+                fotos.querySelectorAll('.foto').forEach(t => pintar(t, t.querySelector('input[name="quitar[]"]')?.checked));
+                vistaNuevas.querySelectorAll('.foto').forEach(t => pintar(t, false));
             }
-        });
+
+            fotos.addEventListener('click', (e) => {
+                const boton = e.target.closest('[data-mover]');
+                if (!boton) return;
+                const tarjeta = boton.closest('.foto');
+                if (boton.dataset.mover === '-1' && tarjeta.previousElementSibling) {
+                    tarjeta.parentNode.insertBefore(tarjeta, tarjeta.previousElementSibling);
+                } else if (boton.dataset.mover === '1' && tarjeta.nextElementSibling) {
+                    tarjeta.parentNode.insertBefore(tarjeta.nextElementSibling, tarjeta);
+                }
+                etiquetar();
+            });
+
+            fotos.addEventListener('change', (e) => {
+                if (e.target.name === 'portada') {
+                    fotos.prepend(e.target.closest('.foto'));
+                }
+                etiquetar();
+            });
+
+            // Vista previa de las fotos nuevas con el número que tendrán
+            document.getElementById('fotos-nuevas').addEventListener('change', (e) => {
+                vistaNuevas.querySelectorAll('img').forEach(img => URL.revokeObjectURL(img.src));
+                vistaNuevas.replaceChildren();
+                for (const archivo of e.target.files) {
+                    const t = document.createElement('div');
+                    t.className = 'foto rounded-lg border-2 border-dashed p-1.5 text-center border-stone-200';
+                    t.innerHTML = '<div class="etiqueta"></div><img class="w-full h-28 object-cover rounded"><p class="mt-1 text-[10px] text-stone-500">Nueva</p>';
+                    t.querySelector('img').src = URL.createObjectURL(archivo);
+                    vistaNuevas.append(t);
+                }
+                etiquetar();
+            });
+
+            document.getElementById('mas-beneficios').addEventListener('click', (e) => {
+                const ocultas = document.querySelectorAll('#beneficios .fila-beneficio.hidden');
+                [...ocultas].slice(0, 5).forEach(f => f.classList.remove('hidden'));
+                if (ocultas.length <= 5) e.target.remove();
+            });
+
+            etiquetar();
+        })();
     </script>
 @endsection
