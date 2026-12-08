@@ -42,7 +42,10 @@
             @if(auth()->user()->puedeOperarMarketing())
                 <div class="pt-4 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-[#B8AD62]">Marketing & Difusión</div>
                 <a href="{{ route('marketing.fichas.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('marketing.fichas.*') ? 'bg-[#3D3839] text-white font-semibold border-l-4 border-[#CCB203]' : 'text-stone-300 hover:bg-[#3D3839]/60' }} transition">
-                    <span>📑</span> Fichas Globales y Técnicas
+                    <span>📑</span> Fichas de Expedientes
+                </a>
+                <a href="{{ route('marketing.propias.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('marketing.propias.*') ? 'bg-[#3D3839] text-white font-semibold border-l-4 border-[#CCB203]' : 'text-stone-300 hover:bg-[#3D3839]/60' }} transition">
+                    <span>🏷️</span> Fichas Propias (Formulario)
                 </a>
                 <a href="#" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-stone-300 hover:bg-[#3D3839]/60 transition">
                     <span>🏘️</span> Cartera de Inmuebles

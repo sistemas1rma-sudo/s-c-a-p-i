@@ -1,0 +1,180 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Expediente;
+use App\Models\FichaMarketing;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class FichaMarketingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function usuario(string $rol): User
+    {
+        return User::create([
+            'name' => ucfirst($rol) . ' Prueba',
+            'email' => $rol . uniqid() . '@test.mx',
+            'password' => 'secret123',
+            'rol' => $rol,
+            'activo' => true,
+        ]);
+    }
+
+    private function datos(array $extra = []): array
+    {
+        return array_merge([
+            'nombre' => 'Sendas Balcanes 145',
+            'operacion' => 'Renta',
+            'tipo_inmueble' => 'Departamento',
+            'precio' => 7500,
+            'zona' => 'Sendas Residencial',
+            'incluye_mantenimiento' => 'Sí',
+            'telefono_contacto' => '442 551 5347',
+            'url_google_maps' => 'https://maps.app.goo.gl/hfBrZwtvdbDWHSdm9',
+            'url_video' => 'https://youtube.com/shorts/p5nR82-Q8D4',
+            'recamaras' => 2,
+            'banos' => 1,
+            'estacionamientos' => 1,
+            'condominio' => 'Sí',
+            'amueblado' => 'No',
+            'acepta_mascotas' => 'No',
+            'caracteristicas' => "Recámara principal con clóset\nCocina integral\nSala-comedor\nPatio trasero",
+            'amenidades' => "Acceso controlado\nÁrea de juegos",
+            'aval_sin_poliza' => 'No',
+            'penalizacion_anticipada' => 'Sí',
+            'facturacion' => 'No',
+            'agua' => 'OOAM',
+            'ben_lugar' => ['Autopista México–Querétaro 57', ''],
+            'ben_km' => ['2 km', ''],
+            'ben_tiempo' => ['5 min', ''],
+        ], $extra);
+    }
+
+    public function test_solo_marketing_y_gerencia_acceden(): void
+    {
+        $this->actingAs($this->usuario('asesor'))->get(route('marketing.propias.index'))->assertForbidden();
+        $this->actingAs($this->usuario('titulacion'))->get(route('marketing.propias.create'))->assertForbidden();
+        $this->actingAs($this->usuario('marketing'))->get(route('marketing.propias.create'))->assertOk();
+        $this->actingAs($this->usuario('gerencia'))->get(route('marketing.propias.index'))->assertOk();
+    }
+
+    public function test_marketing_crea_ficha_aparte_de_expedientes_y_genera_ambas_fichas(): void
+    {
+        Storage::fake('local');
+        $mkt = $this->usuario('marketing');
+
+        $this->actingAs($mkt)->post(route('marketing.propias.store'), $this->datos([
+            'fotos_nuevas' => [
+                UploadedFile::fake()->image('portada.jpg'),
+                UploadedFile::fake()->image('sala.jpg'),
+            ],
+            'foto_mapa' => UploadedFile::fake()->image('mapa.png'),
+        ]))->assertSessionHasNoErrors()->assertRedirect();
+
+        $ficha = FichaMarketing::firstOrFail();
+        $this->assertSame(0, Expediente::count(), 'La ficha no debe crear expedientes');
+        $this->assertSame($mkt->id, (int) $ficha->user_id);
+        $this->assertCount(2, $ficha->fotos);
+        $this->assertSame([['lugar' => 'Autopista México–Querétaro 57', 'km' => '2 km', 'tiempo' => '5 min']], $ficha->beneficios_ubicacion);
+        foreach ($ficha->fotos as $ruta) {
+            Storage::disk('local')->assertExists($ruta);
+            $this->assertStringStartsWith('fichas-marketing/FM-' . $ficha->id . '/', $ruta);
+        }
+        Storage::disk('local')->assertExists($ficha->foto_mapa);
+
+        $this->actingAs($mkt)->get(route('marketing.propias.imprimir', [$ficha, 'global']))
+            ->assertOk()
+            ->assertSee('<span>$</span> 7,500.00', false)
+            ->assertSee('INCLUYE MANTENIMIENTO')
+            ->assertSee('COCINA INTEGRAL')
+            ->assertSee('ESPACIO SALA - COMEDOR')
+            ->assertSee('https://wa.me/524425515347', false)
+            ->assertSee(route('marketing.propias.foto', [$ficha, 0]), false);
+
+        $this->actingAs($mkt)->get(route('marketing.propias.imprimir', [$ficha, 'tecnica']))
+            ->assertOk()
+            ->assertSee('SENDAS BALCANES 145')
+            ->assertSee('Autopista México–Querétaro 57')
+            ->assertSee('Acceso controlado')
+            ->assertSee(route('marketing.propias.mapa', $ficha), false);
+
+        $this->actingAs($mkt)->get(route('marketing.propias.foto', [$ficha, 1]))->assertOk();
+        $this->actingAs($mkt)->get(route('marketing.propias.foto', [$ficha, 9]))->assertNotFound();
+        $this->actingAs($mkt)->get(route('marketing.propias.index'))->assertOk()->assertSee('FM-' . $ficha->id);
+        $this->actingAs($mkt)->get(route('marketing.propias.edit', $ficha))->assertOk()->assertSee('Sendas Balcanes 145');
+    }
+
+    public function test_reordena_cambia_portada_quita_y_agrega_fotos(): void
+    {
+        Storage::fake('local');
+        $mkt = $this->usuario('marketing');
+
+        $this->actingAs($mkt)->post(route('marketing.propias.store'), $this->datos([
+            'fotos_nuevas' => [
+                UploadedFile::fake()->image('a.jpg'),
+                UploadedFile::fake()->image('b.jpg'),
+                UploadedFile::fake()->image('c.jpg'),
+            ],
+        ]))->assertSessionHasNoErrors();
+
+        $ficha = FichaMarketing::firstOrFail();
+        [$a, $b, $c] = $ficha->fotos;
+
+        $this->actingAs($mkt)->put(route('marketing.propias.update', $ficha), $this->datos([
+            'orden' => [$c, $a, $b],
+            'portada' => $b,
+            'quitar' => [$a],
+            'fotos_nuevas' => [UploadedFile::fake()->image('d.jpg')],
+        ]))->assertSessionHasNoErrors()->assertRedirect(route('marketing.propias.edit', $ficha));
+
+        $fotos = $ficha->fresh()->fotos;
+        $this->assertSame([$b, $c], array_slice($fotos, 0, 2));
+        $this->assertCount(3, $fotos);
+        Storage::disk('local')->assertMissing($a);
+    }
+
+    public function test_no_acepta_rutas_de_fotos_ajenas_ni_datos_invalidos(): void
+    {
+        Storage::fake('local');
+        $mkt = $this->usuario('marketing');
+        $this->actingAs($mkt)->post(route('marketing.propias.store'), $this->datos())->assertSessionHasNoErrors();
+        $ficha = FichaMarketing::firstOrFail();
+
+        $this->actingAs($mkt)->put(route('marketing.propias.update', $ficha), $this->datos([
+            'quitar' => ['../../.env'],
+        ]))->assertSessionHasErrors('quitar.0');
+
+        $this->actingAs($mkt)->post(route('marketing.propias.store'), $this->datos([
+            'precio' => 0,
+            'operacion' => 'Traspaso',
+            'url_video' => 'javascript:alert(1)',
+        ]))->assertSessionHasErrors(['precio', 'operacion', 'url_video']);
+    }
+
+    public function test_duplicar_y_eliminar_ficha(): void
+    {
+        Storage::fake('local');
+        $mkt = $this->usuario('marketing');
+        $this->actingAs($mkt)->post(route('marketing.propias.store'), $this->datos([
+            'fotos_nuevas' => [UploadedFile::fake()->image('a.jpg')],
+        ]))->assertSessionHasNoErrors();
+        $original = FichaMarketing::firstOrFail();
+
+        $this->actingAs($mkt)->post(route('marketing.propias.duplicar', $original))->assertRedirect();
+        $copia = FichaMarketing::latest('id')->firstOrFail();
+        $this->assertNotSame($original->id, $copia->id);
+        $this->assertSame('Sendas Balcanes 145 (copia)', $copia->nombre);
+        $this->assertStringStartsWith('fichas-marketing/FM-' . $copia->id . '/', $copia->fotos[0]);
+        Storage::disk('local')->assertExists($copia->fotos[0]);
+
+        $this->actingAs($mkt)->delete(route('marketing.propias.destroy', $original))->assertRedirect(route('marketing.propias.index'));
+        $this->assertModelMissing($original);
+        Storage::disk('local')->assertMissing($original->fotos[0]);
+        Storage::disk('local')->assertExists($copia->fotos[0]);
+    }
+}
