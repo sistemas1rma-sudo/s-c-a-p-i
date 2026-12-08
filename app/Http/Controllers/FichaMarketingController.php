@@ -1,0 +1,335 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\FichaMarketing;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+
+/**
+ * Fichas Globales / Técnicas capturadas por Marketing mediante formulario propio.
+ * Se guardan en `fichas_marketing`, totalmente aparte de los expedientes.
+ */
+class FichaMarketingController extends Controller
+{
+    private const MAX_FOTOS = 30;
+
+    private const FILAS_BENEFICIOS = 10;
+
+    public function index(Request $request)
+    {
+        $this->autorizar();
+
+        $buscar = trim((string) $request->query('q', ''));
+
+        $fichas = FichaMarketing::with('autor')
+            ->when($buscar !== '', fn ($q) => $q->where(function ($q) use ($buscar) {
+                $q->where('nombre', 'like', "%{$buscar}%")
+                    ->orWhere('zona', 'like', "%{$buscar}%")
+                    ->orWhere('domicilio', 'like', "%{$buscar}%");
+            }))
+            ->orderByDesc('updated_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('marketing.propias.index', compact('fichas', 'buscar'));
+    }
+
+    public function create()
+    {
+        $this->autorizar();
+
+        return view('marketing.propias.form', [
+            'ficha' => new FichaMarketing([
+                'operacion' => 'Renta',
+                'tipo_inmueble' => 'Departamento',
+            ]),
+            'beneficios' => $this->filasBeneficios([]),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $this->autorizar();
+
+        $data = $this->validar($request);
+
+        $ficha = new FichaMarketing($this->datosFicha($request, $data));
+        $ficha->user_id = Auth::id();
+        $ficha->fotos = [];
+        $ficha->save();
+
+        $this->guardarMultimedia($request, $ficha);
+
+        return redirect()->route('marketing.propias.edit', $ficha)
+            ->with('success', 'Ficha creada. Ya puedes generar la Ficha Global y la Ficha Técnica.');
+    }
+
+    public function edit(FichaMarketing $ficha)
+    {
+        $this->autorizar();
+
+        return view('marketing.propias.form', [
+            'ficha' => $ficha,
+            'beneficios' => $this->filasBeneficios($ficha->beneficios_ubicacion ?? []),
+        ]);
+    }
+
+    public function update(Request $request, FichaMarketing $ficha)
+    {
+        $this->autorizar();
+
+        $data = $this->validar($request, $ficha);
+
+        $ficha->fill($this->datosFicha($request, $data));
+        $this->guardarMultimedia($request, $ficha);
+
+        return redirect()->route('marketing.propias.edit', $ficha)
+            ->with('success', 'Ficha actualizada.');
+    }
+
+    public function duplicar(FichaMarketing $ficha)
+    {
+        $this->autorizar();
+
+        $copia = $ficha->replicate(['fotos', 'foto_mapa']);
+        $copia->nombre = mb_substr($ficha->nombre . ' (copia)', 0, 255);
+        $copia->user_id = Auth::id();
+        $copia->fotos = [];
+        $copia->foto_mapa = null;
+        $copia->save();
+
+        // Copiar archivos a la carpeta de la nueva ficha
+        $disco = Storage::disk(FichaMarketing::DISCO);
+        $fotos = [];
+        foreach ($ficha->fotosOrdenadas() as $ruta) {
+            if ($disco->exists($ruta)) {
+                $destino = $copia->carpeta() . '/' . basename($ruta);
+                $disco->copy($ruta, $destino);
+                $fotos[] = $destino;
+            }
+        }
+        $copia->fotos = $fotos;
+
+        if ($ficha->foto_mapa && $disco->exists($ficha->foto_mapa)) {
+            $destino = $copia->carpeta() . '/mapa/' . basename($ficha->foto_mapa);
+            $disco->copy($ficha->foto_mapa, $destino);
+            $copia->foto_mapa = $destino;
+        }
+        $copia->save();
+
+        return redirect()->route('marketing.propias.edit', $copia)
+            ->with('success', 'Ficha duplicada. Ajusta los datos de la nueva propiedad.');
+    }
+
+    public function destroy(FichaMarketing $ficha)
+    {
+        $this->autorizar();
+
+        $ficha->eliminarArchivos();
+        $ficha->delete();
+
+        return redirect()->route('marketing.propias.index')
+            ->with('success', 'Ficha eliminada junto con sus fotografías.');
+    }
+
+    /** Vista de impresión (Guardar como PDF desde el navegador) con las plantillas corporativas. */
+    public function imprimir(FichaMarketing $ficha, string $tipo)
+    {
+        $this->autorizar();
+        abort_unless(in_array($tipo, ['global', 'tecnica'], true), 404);
+
+        return view('marketing.propias.imprimir', [
+            'ficha' => $ficha,
+            'tipo' => $tipo,
+            'fotos' => collect($ficha->fotosOrdenadas())->keys()
+                ->map(fn ($i) => route('marketing.propias.foto', [$ficha, $i]))
+                ->all(),
+            'mapa' => $ficha->foto_mapa ? route('marketing.propias.mapa', $ficha) : null,
+            'logo' => file_exists(public_path('img/logo-rma.png')) ? asset('img/logo-rma.png') : null,
+        ]);
+    }
+
+    public function foto(FichaMarketing $ficha, int $indice)
+    {
+        $this->autorizar();
+
+        $ruta = $ficha->fotosOrdenadas()[$indice] ?? null;
+
+        return $this->servirImagen($ruta);
+    }
+
+    public function mapa(FichaMarketing $ficha)
+    {
+        $this->autorizar();
+
+        return $this->servirImagen($ficha->foto_mapa);
+    }
+
+    // ------------------------------------------------------------------
+
+    private function autorizar(): void
+    {
+        abort_unless(Auth::user()?->puedeOperarMarketing(), 403);
+    }
+
+    private function servirImagen(?string $ruta)
+    {
+        $disco = Storage::disk(FichaMarketing::DISCO);
+        abort_unless($ruta && $disco->exists($ruta), 404);
+
+        return response()->file($disco->path($ruta), [
+            'Cache-Control' => 'private, max-age=3600',
+        ]);
+    }
+
+    private function validar(Request $request, ?FichaMarketing $ficha = null): array
+    {
+        $siNo = Rule::in(FichaMarketing::OPCIONES_SI_NO);
+
+        return $request->validate([
+            'nombre' => 'required|string|max:255',
+            'operacion' => ['required', Rule::in(FichaMarketing::OPERACIONES)],
+            'tipo_inmueble' => ['required', Rule::in(FichaMarketing::TIPOS)],
+            'precio' => 'required|numeric|gt:0|max:999999999999',
+            'zona' => 'nullable|string|max:255',
+            'domicilio' => 'nullable|string|max:255',
+            'url_google_maps' => 'nullable|url:http,https|max:500',
+            'incluye_mantenimiento' => ['required', $siNo],
+            'telefono_contacto' => 'nullable|string|max:30',
+            'url_video' => 'nullable|url:http,https|max:500',
+            'url_fotos' => 'nullable|url:http,https|max:500',
+            'url_descripcion' => 'nullable|url:http,https|max:500',
+
+            'recamaras' => 'nullable|integer|min:0|max:999',
+            'banos' => 'nullable|numeric|min:0|max:999',
+            'estacionamientos' => 'nullable|integer|min:0|max:999',
+            'plantas' => 'nullable|integer|min:0|max:999',
+            'terreno_m2' => 'nullable|numeric|min:0|max:99999999',
+            'construccion_m2' => 'nullable|numeric|min:0|max:99999999',
+            'condominio' => ['required', $siNo],
+            'amueblado' => ['required', $siNo],
+            'acepta_mascotas' => ['required', $siNo],
+            'cupo_maximo' => 'nullable|integer|min:0|max:999',
+            'caracteristicas' => 'nullable|string|max:5000',
+            'amenidades' => 'nullable|string|max:5000',
+
+            'uso_inmueble' => 'nullable|string|max:255',
+            'vigencia_minima' => 'nullable|string|max:255',
+            'aval_sin_poliza' => ['required', $siNo],
+            'penalizacion_anticipada' => ['required', $siNo],
+            'forma_pago' => 'nullable|string|max:255',
+            'plazo_gracia' => 'nullable|string|max:255',
+            'poliza_juridica' => 'nullable|string|max:255',
+            'facturacion' => ['required', $siNo],
+            'internet' => 'nullable|string|max:255',
+            'agua' => 'nullable|string|max:255',
+            'gas' => 'nullable|string|max:255',
+
+            'ben_lugar' => 'nullable|array|max:' . self::FILAS_BENEFICIOS,
+            'ben_lugar.*' => 'nullable|string|max:255',
+            'ben_km' => 'nullable|array|max:' . self::FILAS_BENEFICIOS,
+            'ben_km.*' => 'nullable|string|max:40',
+            'ben_tiempo' => 'nullable|array|max:' . self::FILAS_BENEFICIOS,
+            'ben_tiempo.*' => 'nullable|string|max:40',
+
+            'fotos_nuevas' => 'nullable|array|max:' . self::MAX_FOTOS,
+            'fotos_nuevas.*' => 'image|mimes:jpeg,jpg,png,webp|max:10240',
+            'orden' => 'nullable|array',
+            'orden.*' => ['string', Rule::in($ficha?->fotosOrdenadas() ?? [])],
+            'quitar' => 'nullable|array',
+            'quitar.*' => ['string', Rule::in($ficha?->fotosOrdenadas() ?? [])],
+            'portada' => 'nullable|string',
+            'foto_mapa' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:10240',
+            'quitar_mapa' => 'nullable|boolean',
+        ], [
+            'precio.gt' => 'Ingresa un precio mayor a cero.',
+            'fotos_nuevas.*.image' => 'Cada archivo de fotografía debe ser una imagen.',
+            'fotos_nuevas.*.max' => 'Cada fotografía debe pesar máximo 10 MB.',
+        ]);
+    }
+
+    /** Campos de texto/número de la ficha + tabla de beneficios normalizada. */
+    private function datosFicha(Request $request, array $data): array
+    {
+        $campos = collect($data)->except([
+            'ben_lugar', 'ben_km', 'ben_tiempo', 'fotos_nuevas', 'orden', 'quitar',
+            'portada', 'foto_mapa', 'quitar_mapa',
+        ])->all();
+
+        $beneficios = [];
+        $kms = $request->input('ben_km', []);
+        $tiempos = $request->input('ben_tiempo', []);
+        foreach ($request->input('ben_lugar', []) as $i => $lugar) {
+            $lugar = trim((string) $lugar);
+            if ($lugar !== '') {
+                $beneficios[] = [
+                    'lugar' => $lugar,
+                    'km' => trim((string) ($kms[$i] ?? '')),
+                    'tiempo' => trim((string) ($tiempos[$i] ?? '')),
+                ];
+            }
+        }
+        $campos['beneficios_ubicacion'] = $beneficios;
+
+        return $campos;
+    }
+
+    /** Ordena, quita y agrega fotografías; reemplaza o quita el mapa. Guarda la ficha. */
+    private function guardarMultimedia(Request $request, FichaMarketing $ficha): void
+    {
+        $disco = Storage::disk(FichaMarketing::DISCO);
+        $actuales = $ficha->fotosOrdenadas();
+
+        // Orden enviado desde el formulario (solo rutas que ya pertenecen a esta ficha)
+        $orden = array_values(array_intersect($request->input('orden', []), $actuales));
+        // Las fotos que no vinieron en el orden se conservan al final
+        $orden = array_merge($orden, array_values(array_diff($actuales, $orden)));
+
+        $quitar = array_intersect($request->input('quitar', []), $actuales);
+        foreach ($quitar as $ruta) {
+            $disco->delete($ruta);
+        }
+        $fotos = array_values(array_diff($orden, $quitar));
+
+        foreach ($request->file('fotos_nuevas', []) as $archivo) {
+            if (count($fotos) >= self::MAX_FOTOS) {
+                break;
+            }
+            $fotos[] = $archivo->store($ficha->carpeta(), FichaMarketing::DISCO);
+        }
+
+        $portada = $request->input('portada');
+        if ($portada && ($pos = array_search($portada, $fotos, true)) !== false) {
+            array_splice($fotos, $pos, 1);
+            array_unshift($fotos, $portada);
+        }
+
+        $ficha->fotos = $fotos;
+
+        if ($request->boolean('quitar_mapa') && $ficha->foto_mapa) {
+            $disco->delete($ficha->foto_mapa);
+            $ficha->foto_mapa = null;
+        }
+        if ($request->hasFile('foto_mapa')) {
+            if ($ficha->foto_mapa) {
+                $disco->delete($ficha->foto_mapa);
+            }
+            $ficha->foto_mapa = $request->file('foto_mapa')->store($ficha->carpeta() . '/mapa', FichaMarketing::DISCO);
+        }
+
+        $ficha->save();
+    }
+
+    private function filasBeneficios(array $beneficios): array
+    {
+        $filas = array_values($beneficios);
+        while (count($filas) < self::FILAS_BENEFICIOS) {
+            $filas[] = ['lugar' => '', 'km' => '', 'tiempo' => ''];
+        }
+
+        return array_slice($filas, 0, self::FILAS_BENEFICIOS);
+    }
+}

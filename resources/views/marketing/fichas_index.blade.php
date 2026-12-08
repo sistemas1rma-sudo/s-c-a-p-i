@@ -10,6 +10,9 @@
                 <h3 class="font-bold text-base">Propiedades Captadas por Asesores</h3>
                 <p class="text-xs text-[#B8AD62]">Completa los enlaces multimedia, fotos y cercanías para generar la Ficha Global y la Ficha Técnica.</p>
             </div>
+            <a href="{{ route('marketing.propias.create') }}" class="shrink-0 bg-[#CCB203] hover:bg-[#B8AD62] text-[#1C2020] text-xs font-bold px-4 py-2 rounded-lg transition">
+                ➕ Nueva ficha sin expediente
+            </a>
         </div>
 
         <div class="overflow-x-auto">

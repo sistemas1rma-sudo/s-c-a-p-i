@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminContratoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpedienteController;
+use App\Http\Controllers\FichaMarketingController;
 use App\Http\Controllers\MarketingFichaController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,4 +37,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/marketing/fichas/{expediente}', [MarketingFichaController::class, 'update'])->name('marketing.fichas.update');
     Route::get('/marketing/fichas/{expediente}/pdf-global', [MarketingFichaController::class, 'descargarFichaGlobal'])->name('marketing.fichas.pdf_global');
     Route::get('/marketing/fichas/{expediente}/pdf-tecnica', [MarketingFichaController::class, 'descargarFichaTecnica'])->name('marketing.fichas.pdf_tecnica');
+
+    // Marketing: Fichas propias capturadas por formulario (independientes de los expedientes)
+    Route::prefix('marketing/fichas-propias')->name('marketing.propias.')->controller(FichaMarketingController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nueva', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{ficha}/editar', 'edit')->name('edit');
+        Route::put('/{ficha}', 'update')->name('update');
+        Route::delete('/{ficha}', 'destroy')->name('destroy');
+        Route::post('/{ficha}/duplicar', 'duplicar')->name('duplicar');
+        Route::get('/{ficha}/ficha/{tipo}', 'imprimir')->whereIn('tipo', ['global', 'tecnica'])->name('imprimir');
+        Route::get('/{ficha}/foto/{indice}', 'foto')->whereNumber('indice')->name('foto');
+        Route::get('/{ficha}/mapa', 'mapa')->name('mapa');
+    });
 });
