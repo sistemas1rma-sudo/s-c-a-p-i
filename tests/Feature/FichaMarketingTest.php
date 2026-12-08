@@ -42,16 +42,26 @@ class FichaMarketingTest extends TestCase
             'estacionamientos' => 1,
             'condominio' => 'Sí',
             'amueblado' => 'No',
-            'acepta_mascotas' => 'No',
+            'acepta_mascotas' => 'Sí (1 mediana)',
+            'acepta_ninos' => 'Sí',
+            'perfil_profesional' => 'Familia - ejecutivos',
+            'cupo_maximo' => 5,
+            'terreno_m2' => 105,
+            'construccion_m2' => 118.55,
+            'prototipo' => 'Galeta',
+            'materiales' => 'Concreto',
+            'costo_mantenimiento' => '$1,200',
+            'descripcion' => "Casa prototipo Galeta en dos plantas.\n\nEl desarrollo ofrece alberca y gimnasio.",
             'caracteristicas' => "Recámara principal con clóset\nCocina integral\nSala-comedor\nPatio trasero",
-            'amenidades' => "Acceso controlado\nÁrea de juegos",
+            'amenidades' => "Acceso controlado\nÁrea de juegos\nAlberca",
             'aval_sin_poliza' => 'No',
-            'penalizacion_anticipada' => 'Sí',
+            'penalizacion_anticipada' => '2 meses',
             'facturacion' => 'No',
             'agua' => 'OOAM',
-            'ben_lugar' => ['Autopista México–Querétaro 57', ''],
-            'ben_km' => ['2 km', ''],
-            'ben_tiempo' => ['5 min', ''],
+            'ben_categoria' => ['Vialidades', 'Escuelas', 'Vialidades', ''],
+            'ben_lugar' => ['Autopista México–Querétaro 57', 'Colegio Altus', 'Circuito Universidades', ''],
+            'ben_km' => ['2 km', '2.4 km', '2.5 km', ''],
+            'ben_tiempo' => ['5 min', '5 min', '6 min', ''],
         ], $extra);
     }
 
@@ -80,7 +90,9 @@ class FichaMarketingTest extends TestCase
         $this->assertSame(0, Expediente::count(), 'La ficha no debe crear expedientes');
         $this->assertSame($mkt->id, (int) $ficha->user_id);
         $this->assertCount(2, $ficha->fotos);
-        $this->assertSame([['lugar' => 'Autopista México–Querétaro 57', 'km' => '2 km', 'tiempo' => '5 min']], $ficha->beneficios_ubicacion);
+        $this->assertCount(3, $ficha->beneficios_ubicacion);
+        $this->assertSame(['categoria' => 'Vialidades', 'lugar' => 'Autopista México–Querétaro 57', 'km' => '2 km', 'tiempo' => '5 min'], $ficha->beneficios_ubicacion[0]);
+        $this->assertSame(['Vialidades', 'Escuelas'], array_keys($ficha->beneficiosAgrupados()));
         foreach ($ficha->fotos as $ruta) {
             Storage::disk('local')->assertExists($ruta);
             $this->assertStringStartsWith('fichas-marketing/FM-' . $ficha->id . '/', $ruta);
@@ -99,6 +111,16 @@ class FichaMarketingTest extends TestCase
         $this->actingAs($mkt)->get(route('marketing.propias.imprimir', [$ficha, 'tecnica']))
             ->assertOk()
             ->assertSee('SENDAS BALCANES 145')
+            ->assertSee('118.55')
+            ->assertSee('Galeta')
+            ->assertSee('Sí (1 mediana)')
+            ->assertSee('2 meses')
+            ->assertSee('Sí ($1,200)', false)
+            ->assertSee('5 PERSONAS')
+            ->assertSee('<p>Casa prototipo Galeta en dos plantas.</p>', false)
+            ->assertSee('#pool', false)
+            ->assertSee('Colegio Altus')
+            ->assertSee('img/logo-rma-blanco.png', false)
             ->assertSee('Autopista México–Querétaro 57')
             ->assertSee('Acceso controlado')
             ->assertSee(route('marketing.propias.mapa', $ficha), false);

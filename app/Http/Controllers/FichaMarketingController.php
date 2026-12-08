@@ -16,7 +16,7 @@ class FichaMarketingController extends Controller
 {
     private const MAX_FOTOS = 30;
 
-    private const FILAS_BENEFICIOS = 10;
+    private const FILAS_BENEFICIOS = 25;
 
     public function index(Request $request)
     {
@@ -141,14 +141,13 @@ class FichaMarketingController extends Controller
         $this->autorizar();
         abort_unless(in_array($tipo, ['global', 'tecnica'], true), 404);
 
-        return view('marketing.propias.imprimir', [
+        return view($tipo === 'global' ? 'marketing.propias.ficha_global' : 'marketing.propias.ficha_tecnica', [
             'ficha' => $ficha,
             'tipo' => $tipo,
             'fotos' => collect($ficha->fotosOrdenadas())->keys()
                 ->map(fn ($i) => route('marketing.propias.foto', [$ficha, $i]))
                 ->all(),
             'mapa' => $ficha->foto_mapa ? route('marketing.propias.mapa', $ficha) : null,
-            'logo' => file_exists(public_path('img/logo-rma.png')) ? asset('img/logo-rma.png') : null,
         ]);
     }
 
@@ -198,6 +197,7 @@ class FichaMarketingController extends Controller
             'domicilio' => 'nullable|string|max:255',
             'url_google_maps' => 'nullable|url:http,https|max:500',
             'incluye_mantenimiento' => ['required', $siNo],
+            'costo_mantenimiento' => 'nullable|string|max:60',
             'telefono_contacto' => 'nullable|string|max:30',
             'url_video' => 'nullable|url:http,https|max:500',
             'url_fotos' => 'nullable|url:http,https|max:500',
@@ -209,17 +209,22 @@ class FichaMarketingController extends Controller
             'plantas' => 'nullable|integer|min:0|max:999',
             'terreno_m2' => 'nullable|numeric|min:0|max:99999999',
             'construccion_m2' => 'nullable|numeric|min:0|max:99999999',
+            'prototipo' => 'nullable|string|max:255',
+            'materiales' => 'nullable|string|max:255',
             'condominio' => ['required', $siNo],
             'amueblado' => ['required', $siNo],
-            'acepta_mascotas' => ['required', $siNo],
+            'acepta_mascotas' => 'nullable|string|max:255',
+            'acepta_ninos' => 'nullable|string|max:255',
+            'perfil_profesional' => 'nullable|string|max:255',
             'cupo_maximo' => 'nullable|integer|min:0|max:999',
+            'descripcion' => 'nullable|string|max:5000',
             'caracteristicas' => 'nullable|string|max:5000',
             'amenidades' => 'nullable|string|max:5000',
 
             'uso_inmueble' => 'nullable|string|max:255',
             'vigencia_minima' => 'nullable|string|max:255',
             'aval_sin_poliza' => ['required', $siNo],
-            'penalizacion_anticipada' => ['required', $siNo],
+            'penalizacion_anticipada' => 'nullable|string|max:255',
             'forma_pago' => 'nullable|string|max:255',
             'plazo_gracia' => 'nullable|string|max:255',
             'poliza_juridica' => 'nullable|string|max:255',
@@ -234,6 +239,8 @@ class FichaMarketingController extends Controller
             'ben_km.*' => 'nullable|string|max:40',
             'ben_tiempo' => 'nullable|array|max:' . self::FILAS_BENEFICIOS,
             'ben_tiempo.*' => 'nullable|string|max:40',
+            'ben_categoria' => 'nullable|array|max:' . self::FILAS_BENEFICIOS,
+            'ben_categoria.*' => 'nullable|string|max:80',
 
             'fotos_nuevas' => 'nullable|array|max:' . self::MAX_FOTOS,
             'fotos_nuevas.*' => 'image|mimes:jpeg,jpg,png,webp|max:10240',
@@ -255,17 +262,19 @@ class FichaMarketingController extends Controller
     private function datosFicha(Request $request, array $data): array
     {
         $campos = collect($data)->except([
-            'ben_lugar', 'ben_km', 'ben_tiempo', 'fotos_nuevas', 'orden', 'quitar',
+            'ben_lugar', 'ben_km', 'ben_tiempo', 'ben_categoria', 'fotos_nuevas', 'orden', 'quitar',
             'portada', 'foto_mapa', 'quitar_mapa',
         ])->all();
 
         $beneficios = [];
         $kms = $request->input('ben_km', []);
         $tiempos = $request->input('ben_tiempo', []);
+        $categorias = $request->input('ben_categoria', []);
         foreach ($request->input('ben_lugar', []) as $i => $lugar) {
             $lugar = trim((string) $lugar);
             if ($lugar !== '') {
                 $beneficios[] = [
+                    'categoria' => trim((string) ($categorias[$i] ?? '')),
                     'lugar' => $lugar,
                     'km' => trim((string) ($kms[$i] ?? '')),
                     'tiempo' => trim((string) ($tiempos[$i] ?? '')),
@@ -327,7 +336,7 @@ class FichaMarketingController extends Controller
     {
         $filas = array_values($beneficios);
         while (count($filas) < self::FILAS_BENEFICIOS) {
-            $filas[] = ['lugar' => '', 'km' => '', 'tiempo' => ''];
+            $filas[] = ['categoria' => '', 'lugar' => '', 'km' => '', 'tiempo' => ''];
         }
 
         return array_slice($filas, 0, self::FILAS_BENEFICIOS);
