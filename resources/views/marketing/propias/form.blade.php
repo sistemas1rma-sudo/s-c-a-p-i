@@ -35,8 +35,8 @@
             ['condominio', 'Condominio', $siNo],
             ['amueblado', 'Amueblado', $siNo],
             ['descripcion', 'Descripción para la Ficha Técnica (separa los párrafos con una línea en blanco)', 'textarea', true],
-            ['caracteristicas', 'Características (una por línea · generan los íconos de la Ficha Global)', 'textarea', true],
-            ['amenidades', 'Amenidades (una por línea · cada una lleva ícono en la Ficha Técnica)', 'textarea', true, "Ej.\nÁrea para eventos\nAlberca\nGym\nAcceso controlado"],
+            ['caracteristicas', 'Características · generan los íconos de la Ficha Global', 'lista', true, 'opciones_caracteristicas'],
+            ['amenidades', 'Amenidades · cada una lleva ícono en la Ficha Técnica', 'lista', true, 'opciones_amenidades'],
         ],
         '03 · Perfil del arrendatario' => [
             ['acepta_mascotas', '¿Acepta mascotas?', 'text', false, 'Ej. Sí (1 mediana)'],
@@ -107,7 +107,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         @foreach($campos as $def)
                             @php [$campo, $etiqueta, $tipo] = $def; $completo = $def[3] ?? false; $ayuda = $def[4] ?? null; @endphp
-                            <label class="block {{ $completo ? 'md:col-span-3' : '' }}">
+                            <{{ $tipo === 'lista' ? 'div' : 'label' }} class="block {{ $completo ? 'md:col-span-3' : '' }}">
                                 <span class="block text-xs font-bold uppercase text-[#3D3839]">{{ $etiqueta }}</span>
                                 @if(is_array($tipo))
                                     <select name="{{ $campo }}" class="{{ $input }}">
@@ -115,6 +115,25 @@
                                             <option value="{{ $opcion }}" @selected($valor($campo) === $opcion || ($valor($campo) === null && $loop->first))>{{ $opcion }}</option>
                                         @endforeach
                                     </select>
+                                @elseif($tipo === 'lista')
+                                    @php
+                                        $filasLista = old($campo . '_lista', $ficha->lineas($campo));
+                                        $filasLista = count($filasLista) ? $filasLista : [''];
+                                    @endphp
+                                    <div class="lista mt-1 grid grid-cols-1 md:grid-cols-2 gap-2" data-lista="{{ $campo }}">
+                                        @foreach($filasLista as $v)
+                                            <div class="fila-lista flex gap-2">
+                                                <input type="text" name="{{ $campo }}_lista[]" list="opciones-{{ $campo }}" value="{{ $v }}" placeholder="Elige de la lista o escribe…" maxlength="120" class="{{ $input }} mt-0 flex-1">
+                                                <button type="button" data-quitar-fila class="px-3 rounded-lg border border-stone-300 text-red-700 hover:bg-red-50" title="Quitar">✕</button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <datalist id="opciones-{{ $campo }}">
+                                        @foreach(config('rma.' . $ayuda, []) as $opcion)
+                                            <option value="{{ $opcion }}">
+                                        @endforeach
+                                    </datalist>
+                                    <button type="button" data-agregar="{{ $campo }}" class="mt-2 text-xs font-bold text-[#1C2020] underline">+ Agregar {{ $campo === 'amenidades' ? 'amenidad' : 'característica' }}</button>
                                 @elseif($tipo === 'textarea')
                                     <textarea name="{{ $campo }}" rows="5" class="{{ $input }}" @if($ayuda) placeholder="{{ $ayuda }}" @endif>{{ $valor($campo) }}</textarea>
                                 @else
@@ -128,7 +147,7 @@
                                         @if($campo === 'precio') required @endif
                                         class="{{ $input }}">
                                 @endif
-                            </label>
+                            </{{ $tipo === 'lista' ? 'div' : 'label' }}>
                         @endforeach
                     </div>
                 </div>
@@ -307,6 +326,28 @@
                     vistaNuevas.append(t);
                 }
                 etiquetar();
+            });
+
+            // Listas con opciones (características y amenidades): agregar / quitar filas
+            document.addEventListener('click', (e) => {
+                const agregar = e.target.closest('[data-agregar]');
+                if (agregar) {
+                    const lista = document.querySelector('[data-lista="' + agregar.dataset.agregar + '"]');
+                    const fila = lista.querySelector('.fila-lista').cloneNode(true);
+                    fila.querySelector('input').value = '';
+                    lista.append(fila);
+                    fila.querySelector('input').focus();
+                    return;
+                }
+                const quitar = e.target.closest('[data-quitar-fila]');
+                if (quitar) {
+                    const fila = quitar.closest('.fila-lista');
+                    if (fila.parentNode.querySelectorAll('.fila-lista').length > 1) {
+                        fila.remove();
+                    } else {
+                        fila.querySelector('input').value = '';
+                    }
+                }
             });
 
             document.getElementById('mas-beneficios').addEventListener('click', (e) => {

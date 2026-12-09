@@ -23,6 +23,11 @@
 
     $parrafos = $f->parrafos('descripcion');
     $amenidades = $f->lineas('amenidades');
+    // Columnas según cuántas amenidades haya: 1-4 ocupan todo el ancho en una fila
+    $nAmen = count($amenidades);
+    $colsAmen = $nAmen <= 4 ? max($nAmen, 1) : (in_array($nAmen, [5, 6, 9]) ? 3 : 4);
+    $largoNombre = mb_strlen($f->nombre);
+    $precioTexto = '$' . $f->precioFormateado() . ' MXN';
 
     $mantenimiento = $f->incluye_mantenimiento;
     if ($mantenimiento === 'Sí' && $f->costo_mantenimiento) {
@@ -198,20 +203,57 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 .contact>div{display:flex;flex-direction:column;align-items:center;text-align:center}
 .contact .row{font-size:12.5pt}
 .contact .row.mail{font-size:11pt}
-.terms a{overflow-wrap:anywhere}
+.terms a{overflow-wrap:break-word}
 .dl a{font-size:10.5pt}
 }
 /* Ajustes SCAPI */
 .map .m img{width:100%;height:100%;object-fit:cover;display:block}
+/* Textos largos: bajan de renglón en lugar de encimarse con el campo de al lado */
+.title{align-items:stretch}
+.title h1{white-space:normal;overflow-wrap:break-word;line-height:1.1;padding:.12in .28in}
+.title h1.largo{font-size:19pt}
+.title h1.muy-largo{font-size:15pt}
+.price{display:flex;flex-direction:column;justify-content:center}
+.price strong{white-space:normal;overflow-wrap:break-word}
+.price strong.largo{font-size:15pt}
+.kv div{grid-template-columns:28px minmax(0,1fr) minmax(1.1in,46%)}
+.kv div span{min-width:0;overflow-wrap:break-word;line-height:1.15}
+.t2 td,.amen div,.desc,.dist td,.dist th{overflow-wrap:break-word}
+.dist th,.dist td{white-space:normal}
+.btn{white-space:normal;text-align:center}
+.brand .row{overflow-wrap:break-word}
 .desc ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
-.amen{grid-template-columns:repeat(4,1fr);row-gap:10px}
-.amen div:last-child{border-right:1px solid var(--line)}
-.amen div:nth-child(4n),.amen div:last-child{border-right:0}
+.amen{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));row-gap:10px}
+.amen div{border-right:1px solid var(--line)}
+.amen.cols-1 div,.amen.cols-2 div:nth-child(2n),.amen.cols-3 div:nth-child(3n),.amen.cols-4 div:nth-child(4n),.amen div:last-child{border-right:0}
 .empty-box{padding:14px;text-align:center;font:600 10.5pt "Barlow Semi Condensed",Arial,sans-serif;text-transform:uppercase;color:#555}
 .dl{gap:10px;flex-wrap:wrap}
 .dl button{font:inherit;border:0;cursor:pointer}
 .dl .light{background:#fff;color:var(--k)}
 .dl .light svg{color:var(--yd)}
+
+/* Auto-ajuste: si una hoja no cabe, se compacta por niveles (c1 → c3) antes de imprimir */
+.medir .page{width:8.5in!important;max-width:none!important;height:auto!important;min-height:0!important;padding:.4in .55in .36in!important;overflow:visible!important}
+.medir .foot,.medir .contact{margin-top:0!important}
+.page.c1{gap:.1in}
+.page.c1 .kv div{padding:3px 0}
+.page.c1 .t2 td,.page.c1.p2 .t2 td{padding:3.5px 12px}
+.page.c1 .dist td{padding:2.5px 12px}
+.page.c1 .desc{font-size:10pt;line-height:1.35;padding:9px 16px}
+.page.c1 .amen div{min-height:.7in;gap:6px}
+.page.c1 .amen svg{width:32px;height:32px}
+.page.c1 .brand{padding:.12in .3in .14in}
+.page.c2 .kv div{font-size:10pt}
+.page.c2 .t2 td,.page.c2 .t2 th{font-size:9.5pt;padding:2.5px 10px}
+.page.c2 .dist td,.page.c2 .dist th{font-size:9.5pt;padding:2px 10px}
+.page.c2 .desc{font-size:9.5pt}
+.page.c2 .rmah{height:.46in}
+.page.c2 .box>h3{padding:4px;font-size:11pt}
+.page.c2 .contact{padding:.06in .1in}
+.page.c3{gap:.06in;padding-top:.3in;padding-bottom:.28in}
+.page.c3 .kv div,.page.c3 .t2 td,.page.c3 .dist td,.page.c3 .desc{font-size:8.8pt}
+.page.c3 .title h1{font-size:15pt}
+.page.c3 .h2line,.page.c3 .bandh{font-size:14pt}
 @media print{.dl{display:none!important}.page{height:auto;min-height:10.98in;overflow:visible}}
 </style>
 </head>
@@ -239,8 +281,8 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
   </div>
 
   <div class="title">
-    <h1>{{ mb_strtoupper($f->nombre) }}</h1>
-    <div class="price"><b>PRECIO {{ mb_strtoupper($f->operacion) === 'VENTA' ? 'VENTA' : 'RENTA' }}</b><strong>${{ $f->precioFormateado() }} MXN</strong><small>PRECIO SUJETO A CAMBIO SIN PREVIO AVISO*</small></div>
+    <h1 class="{{ $largoNombre > 34 ? 'muy-largo' : ($largoNombre > 22 ? 'largo' : '') }}">{{ mb_strtoupper($f->nombre) }}</h1>
+    <div class="price"><b>PRECIO {{ mb_strtoupper($f->operacion) === 'VENTA' ? 'VENTA' : 'RENTA' }}</b><strong class="{{ mb_strlen($precioTexto) > 16 ? 'largo' : '' }}">{{ $precioTexto }}</strong></div>
   </div>
   <div class="note"><svg class="i"><use href="#hand"/></svg>Nota: haz clic en los iconos para ver información adicional.</div>
 
@@ -291,7 +333,7 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
   @if(count($amenidades))
   <div class="box">
     <h3>AMENIDADES</h3>
-    <div class="amen">
+    <div class="amen cols-{{ $colsAmen }}" style="--cols:{{ $colsAmen }}">
       @foreach($amenidades as $a)
         <div><svg class="i"><use href="#{{ \App\Models\FichaMarketing::iconoAmenidad($a) }}"/></svg>{{ $a }}</div>
       @endforeach
@@ -357,5 +399,20 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
   <p class="terms">Consulta nuestros términos y condiciones en<a href="{{ $rma['terminos_url'] }}">{{ preg_replace('#^https?://#', '', $rma['terminos_url']) }}</a></p>
 </section>
 </div>
+<script>
+// Si el contenido de una hoja no cabe en tamaño carta, se compacta por niveles para no partirla en dos.
+(async () => {
+  try { if (document.fonts) await document.fonts.ready; } catch (e) {}
+  const alto = 11 * 96;
+  document.body.classList.add('medir');
+  document.querySelectorAll('.page').forEach(p => {
+    for (const nivel of ['c1', 'c2', 'c3']) {
+      if (p.scrollHeight <= alto) break;
+      p.classList.add(nivel);
+    }
+  });
+  document.body.classList.remove('medir');
+})();
+</script>
 </body>
 </html>

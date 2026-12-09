@@ -220,6 +220,10 @@ class FichaMarketingController extends Controller
             'descripcion' => 'nullable|string|max:5000',
             'caracteristicas' => 'nullable|string|max:5000',
             'amenidades' => 'nullable|string|max:5000',
+            'caracteristicas_lista' => 'nullable|array|max:40',
+            'caracteristicas_lista.*' => 'nullable|string|max:120',
+            'amenidades_lista' => 'nullable|array|max:40',
+            'amenidades_lista.*' => 'nullable|string|max:120',
 
             'uso_inmueble' => 'nullable|string|max:255',
             'vigencia_minima' => 'nullable|string|max:255',
@@ -262,6 +266,7 @@ class FichaMarketingController extends Controller
     private function datosFicha(Request $request, array $data): array
     {
         $campos = collect($data)->except([
+            'caracteristicas_lista', 'amenidades_lista',
             'ben_lugar', 'ben_km', 'ben_tiempo', 'ben_categoria', 'fotos_nuevas', 'orden', 'quitar',
             'portada', 'foto_mapa', 'quitar_mapa',
         ])->all();
@@ -282,6 +287,17 @@ class FichaMarketingController extends Controller
             }
         }
         $campos['beneficios_ubicacion'] = $beneficios;
+
+        // Características y amenidades llegan como lista de opciones; se guardan una por línea
+        foreach (['caracteristicas', 'amenidades'] as $campo) {
+            if ($request->has($campo . '_lista')) {
+                $campos[$campo] = collect($request->input($campo . '_lista', []))
+                    ->map(fn ($v) => trim((string) $v))
+                    ->filter()
+                    ->unique(fn ($v) => mb_strtolower($v))
+                    ->implode("\n");
+            }
+        }
 
         return $campos;
     }

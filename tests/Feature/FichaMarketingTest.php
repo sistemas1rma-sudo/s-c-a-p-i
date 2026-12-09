@@ -101,10 +101,14 @@ class FichaMarketingTest extends TestCase
 
         $this->actingAs($mkt)->get(route('marketing.propias.imprimir', [$ficha, 'global']))
             ->assertOk()
-            ->assertSee('<span>$</span> 7,500.00', false)
-            ->assertSee('INCLUYE MANTENIMIENTO')
-            ->assertSee('COCINA INTEGRAL')
-            ->assertSee('ESPACIO SALA - COMEDOR')
+            ->assertSee('$7,500<small>.00</small>', false)
+            ->assertSee('Incluye mantenimiento')
+            ->assertSee('<strong>RENTA</strong>', false)
+            ->assertSee('Habitaciones con clóset')
+            ->assertSee('Espacio comedor')
+            ->assertSee('Cocina integral')
+            ->assertSee('Espacio sala')
+            ->assertDontSee('PRECIO SUJETO A CAMBIO')
             ->assertSee('https://wa.me/524425515347', false)
             ->assertSee(route('marketing.propias.foto', [$ficha, 0]), false);
 
@@ -129,6 +133,33 @@ class FichaMarketingTest extends TestCase
         $this->actingAs($mkt)->get(route('marketing.propias.foto', [$ficha, 9]))->assertNotFound();
         $this->actingAs($mkt)->get(route('marketing.propias.index'))->assertOk()->assertSee('FM-' . $ficha->id);
         $this->actingAs($mkt)->get(route('marketing.propias.edit', $ficha))->assertOk()->assertSee('Sendas Balcanes 145');
+    }
+
+    public function test_caracteristicas_y_amenidades_se_capturan_como_lista_de_opciones(): void
+    {
+        Storage::fake('local');
+        $mkt = $this->usuario('marketing');
+
+        $this->actingAs($mkt)->post(route('marketing.propias.store'), $this->datos([
+            'caracteristicas_lista' => ['Cocina integral', '', 'Sala', 'cocina integral', 'Patio trasero'],
+            'amenidades_lista' => ['Alberca', 'Gym', 'Acceso controlado'],
+        ]))->assertSessionHasNoErrors();
+
+        $ficha = FichaMarketing::firstOrFail();
+        $this->assertSame(['Cocina integral', 'Sala', 'Patio trasero'], $ficha->lineas('caracteristicas'));
+        $this->assertSame(['Alberca', 'Gym', 'Acceso controlado'], $ficha->lineas('amenidades'));
+
+        // 3 amenidades: se reparten en 3 columnas a todo el ancho
+        $this->actingAs($mkt)->get(route('marketing.propias.imprimir', [$ficha, 'tecnica']))
+            ->assertOk()
+            ->assertSee('class="amen cols-3" style="--cols:3"', false)
+            ->assertDontSee('PRECIO SUJETO A CAMBIO');
+
+        $this->actingAs($mkt)->get(route('marketing.propias.edit', $ficha))
+            ->assertOk()
+            ->assertSee('name="amenidades_lista[]"', false)
+            ->assertSee('value="Acceso controlado"', false)
+            ->assertSee('<datalist id="opciones-caracteristicas">', false);
     }
 
     public function test_reordena_cambia_portada_quita_y_agrega_fotos(): void
