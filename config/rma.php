@@ -71,4 +71,47 @@ return [
         'Asadores',
         'Ciclovía',
     ],
+
+    /*
+     * Molde general: valores con los que se prellena una ficha nueva al usar
+     * "Nueva con molde". Los textos entre [CORCHETES] son para reemplazar.
+     */
+    'molde' => [
+        'operacion' => 'Renta',
+        'tipo_inmueble' => 'Casa',
+        'incluye_mantenimiento' => 'Sí',
+        'costo_mantenimiento' => '$[MONTO]',
+        'recamaras' => 3,
+        'banos' => '2.5',
+        'estacionamientos' => 2,
+        'plantas' => 2,
+        'materiales' => 'Concreto',
+        'condominio' => 'Sí',
+        'amueblado' => 'No',
+        'descripcion' => "Casa prototipo [PROTOTIPO] ubicada en [ZONA], Querétaro, distribuida en dos plantas y diseñada para brindar comodidad y funcionalidad a toda la familia. Cuenta con tres habitaciones, destacando la recámara principal con baño privado y walk-in closet, además de 1.5 baños adicionales, espacios para sala y comedor, cocina, patio trasero y dos cajones de estacionamiento.\n\nEl desarrollo ofrece amenidades pensadas para disfrutar y convivir, como acceso controlado, alberca, gimnasio y área para eventos, proporcionando un entorno cómodo, seguro y agradable para sus residentes.",
+        'caracteristicas' => "Recámara principal con clóset\nComedor\nCocina integral\nSala\nPatio trasero",
+        'amenidades' => "Acceso controlado\nAlberca\nGym\nÁrea para eventos",
+        'acepta_mascotas' => 'Sí (1 mediana)',
+        'acepta_ninos' => 'Sí',
+        'perfil_profesional' => 'Familia - ejecutivos',
+        'cupo_maximo' => 5,
+        'uso_inmueble' => 'Habitacional',
+        'vigencia_minima' => '1 año',
+        'aval_sin_poliza' => 'No',
+        'penalizacion_anticipada' => '2 meses',
+        'forma_pago' => 'Cuenta',
+        'plazo_gracia' => '2 días',
+        'facturacion' => 'Sí',
+        'internet' => 'Telmex',
+        'agua' => 'Sí',
+        'gas' => 'Estacionario',
+        // Solo las categorías; los lugares se capturan en cada ficha
+        'beneficios_ubicacion' => [
+            ['categoria' => 'Vialidades', 'lugar' => '', 'km' => '', 'tiempo' => ''],
+            ['categoria' => 'Empresas o parques industriales', 'lugar' => '', 'km' => '', 'tiempo' => ''],
+            ['categoria' => 'Escuelas', 'lugar' => '', 'km' => '', 'tiempo' => ''],
+            ['categoria' => 'Tiendas pequeñas (OXXO, etc.)', 'lugar' => '', 'km' => '', 'tiempo' => ''],
+            ['categoria' => 'Frutería, ferretería, farmacia', 'lugar' => '', 'km' => '', 'tiempo' => ''],
+        ],
+    ],
 ];

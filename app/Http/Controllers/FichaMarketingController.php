@@ -18,6 +18,9 @@ class FichaMarketingController extends Controller
 
     private const FILAS_BENEFICIOS = 25;
 
+    /** Texto de relleno del molde, p. ej. [ZONA] o [MONTO]. */
+    private const MARCA_MOLDE = '/\[[A-ZÁÉÍÓÚÑ ]{3,}\]/u';
+
     public function index(Request $request)
     {
         $this->autorizar();
@@ -37,16 +40,21 @@ class FichaMarketingController extends Controller
         return view('marketing.propias.index', compact('fichas', 'buscar'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $this->autorizar();
 
+        $molde = $request->boolean('molde') ? config('rma.molde', []) : [];
+        $beneficios = $molde['beneficios_ubicacion'] ?? [];
+        unset($molde['beneficios_ubicacion']);
+
         return view('marketing.propias.form', [
-            'ficha' => new FichaMarketing([
+            'ficha' => new FichaMarketing(array_merge([
                 'operacion' => 'Renta',
                 'tipo_inmueble' => 'Departamento',
-            ]),
-            'beneficios' => $this->filasBeneficios([]),
+            ], $molde)),
+            'beneficios' => $this->filasBeneficios($beneficios),
+            'desdeMolde' => (bool) $molde,
         ]);
     }
 
@@ -144,18 +152,17 @@ class FichaMarketingController extends Controller
         return view($tipo === 'global' ? 'marketing.propias.ficha_global' : 'marketing.propias.ficha_tecnica', [
             'ficha' => $ficha,
             'tipo' => $tipo,
-            'fotos' => collect($ficha->fotosOrdenadas())->keys()
-                ->map(fn ($i) => route('marketing.propias.foto', [$ficha, $i]))
-                ->all(),
-            'mapa' => $ficha->foto_mapa ? route('marketing.propias.mapa', $ficha) : null,
+            'fotos' => array_map(fn ($ruta) => $ficha->urlFoto($ruta), $ficha->fotosOrdenadas()),
+            'mapa' => $ficha->urlMapa(),
         ]);
     }
 
-    public function foto(FichaMarketing $ficha, int $indice)
+    /** Sirve una foto por su nombre de archivo (único), así el navegador nunca muestra una foto vieja. */
+    public function foto(FichaMarketing $ficha, string $archivo)
     {
         $this->autorizar();
 
-        $ruta = $ficha->fotosOrdenadas()[$indice] ?? null;
+        $ruta = collect($ficha->fotosOrdenadas())->first(fn ($r) => basename($r) === $archivo);
 
         return $this->servirImagen($ruta);
     }
@@ -180,7 +187,7 @@ class FichaMarketingController extends Controller
         abort_unless($ruta && $disco->exists($ruta), 404);
 
         return response()->file($disco->path($ruta), [
-            'Cache-Control' => 'private, max-age=3600',
+            'Cache-Control' => 'private, max-age=86400',
         ]);
     }
 
@@ -197,7 +204,7 @@ class FichaMarketingController extends Controller
             'domicilio' => 'nullable|string|max:255',
             'url_google_maps' => 'nullable|url:http,https|max:500',
             'incluye_mantenimiento' => ['required', $siNo],
-            'costo_mantenimiento' => 'nullable|string|max:60',
+            'costo_mantenimiento' => ['nullable', 'string', 'max:60', 'not_regex:' . self::MARCA_MOLDE],
             'telefono_contacto' => 'nullable|string|max:30',
             'url_video' => 'nullable|url:http,https|max:500',
             'url_fotos' => 'nullable|url:http,https|max:500',
@@ -217,7 +224,7 @@ class FichaMarketingController extends Controller
             'acepta_ninos' => 'nullable|string|max:255',
             'perfil_profesional' => 'nullable|string|max:255',
             'cupo_maximo' => 'nullable|integer|min:0|max:999',
-            'descripcion' => 'nullable|string|max:5000',
+            'descripcion' => ['nullable', 'string', 'max:5000', 'not_regex:' . self::MARCA_MOLDE],
             'caracteristicas' => 'nullable|string|max:5000',
             'amenidades' => 'nullable|string|max:5000',
             'caracteristicas_lista' => 'nullable|array|max:40',
@@ -257,8 +264,11 @@ class FichaMarketingController extends Controller
             'quitar_mapa' => 'nullable|boolean',
         ], [
             'precio.gt' => 'Ingresa un precio mayor a cero.',
+            'not_regex' => 'El campo :attribute todavía tiene texto del molde entre [CORCHETES]; reemplázalo con el dato real.',
             'fotos_nuevas.*.image' => 'Cada archivo de fotografía debe ser una imagen.',
             'fotos_nuevas.*.max' => 'Cada fotografía debe pesar máximo 10 MB.',
+            'fotos_nuevas.*.uploaded' => 'La fotografía nueva #:position no se pudo subir: pesa más de lo que permite el servidor (' . ini_get('upload_max_filesize') . ' por archivo).',
+            'foto_mapa.uploaded' => 'La imagen del mapa no se pudo subir: pesa más de lo que permite el servidor (' . ini_get('upload_max_filesize') . ').',
         ]);
     }
 

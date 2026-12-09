@@ -70,10 +70,14 @@
     <div class="max-w-5xl mx-auto">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <a href="{{ route('marketing.propias.index') }}" class="text-xs font-bold text-[#1C2020] underline">← Volver al listado</a>
+            @if($esNueva)
+                <a href="{{ route('marketing.propias.create', ['molde' => 1]) }}" class="bg-white border border-[#CCB203] hover:bg-amber-50 text-[#1C2020] font-bold text-xs px-4 py-2 rounded-lg shadow" @if(! ($desdeMolde ?? false)) onclick="return confirm('¿Llenar el formulario con el molde general? Se perderá lo que hayas capturado aquí.')" @endif>📋 Llenar con molde general</a>
+            @endif
             @unless($esNueva)
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route('marketing.propias.imprimir', [$ficha, 'global']) }}" target="_blank" class="bg-[#CCB203] hover:bg-[#B8AD62] text-[#1C2020] font-bold text-xs px-4 py-2 rounded-lg shadow">📣 Ficha Global</a>
                     <a href="{{ route('marketing.propias.imprimir', [$ficha, 'tecnica']) }}" target="_blank" class="bg-[#1C2020] hover:bg-[#3D3839] text-[#CCB203] font-bold text-xs px-4 py-2 rounded-lg shadow">📐 Ficha Técnica</a>
+                    <a href="{{ route('marketing.propias.create', ['molde' => 1]) }}" class="bg-white border border-[#CCB203] hover:bg-amber-50 text-[#1C2020] font-bold text-xs px-4 py-2 rounded-lg shadow">📋 Nueva con molde</a>
                     <form method="POST" action="{{ route('marketing.propias.duplicar', $ficha) }}">
                         @csrf
                         <button class="bg-white border border-stone-300 hover:bg-stone-100 font-bold text-xs px-4 py-2 rounded-lg shadow">⧉ Duplicar</button>
@@ -85,6 +89,12 @@
         <div class="mb-5 bg-amber-50 border-l-4 border-[#CCB203] text-[#5c4a12] p-3 rounded-r-lg text-xs">
             Esta ficha se guarda <strong>aparte de los expedientes</strong> de Asesores y Administración. No captures datos bancarios ni personales del propietario: todo lo que pongas aquí puede aparecer en las fichas públicas.
         </div>
+
+        @if($desdeMolde ?? false)
+            <div class="mb-5 bg-sky-50 border-l-4 border-sky-600 text-sky-900 p-3 rounded-r-lg text-xs">
+                <strong>Formulario prellenado con el molde general.</strong> Revisa cada sección, reemplaza los textos entre [CORCHETES] y captura nombre, precio, zona, fotos y lugares cercanos antes de crear la ficha.
+            </div>
+        @endif
 
         @if($errors->any())
             <div class="mb-5 bg-red-50 border-l-4 border-red-600 text-red-800 p-4 rounded-r-lg text-sm shadow-sm">
@@ -204,14 +214,14 @@
                         </div>
                     </div>
                 </div>
-                <p class="text-xs text-stone-500 mb-4">Cada foto muestra su número y dónde aparecerá. Usa ← → o “Portada” para cambiar el orden; las etiquetas se actualizan al momento. Las fotos #4 en adelante solo se guardan como respaldo.</p>
+                <p class="text-xs text-stone-500 mb-4">Cada foto muestra su número y dónde aparecerá. Arrastra las fotos o usa ← → o “Portada” para cambiar el orden; las etiquetas se actualizan al momento. Las fotos muy pesadas se reducen automáticamente (máx. 2400 px) antes de subirlas. Las fotos #4 en adelante solo se guardan como respaldo.</p>
 
                 <div id="fotos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-5">
                     @foreach($ficha->fotosOrdenadas() as $i => $ruta)
                         <div class="foto rounded-lg border-2 p-1.5 text-center border-stone-200" data-existente="1">
                             <div class="etiqueta mb-1 rounded px-1 py-0.5 text-[10px] font-bold leading-tight"></div>
                             <input type="hidden" name="orden[]" value="{{ $ruta }}">
-                            <img src="{{ route('marketing.propias.foto', [$ficha, $i]) }}" alt="Foto {{ $i + 1 }}" class="w-full h-28 object-cover rounded">
+                            <img src="{{ $ficha->urlFoto($ruta) }}" alt="Foto {{ $i + 1 }}" class="w-full h-28 object-cover rounded">
                             <label class="mt-1 flex items-center justify-center gap-1 text-[11px] font-bold">
                                 <input type="radio" name="portada" value="{{ $ruta }}" @checked($i === 0)> Portada
                             </label>
@@ -230,13 +240,14 @@
                     <span class="block text-xs font-bold uppercase text-[#3D3839]">Agregar fotografías (JPG, PNG o WEBP · máx. 10 MB c/u · se agregan al final)</span>
                     <input type="file" id="fotos-nuevas" name="fotos_nuevas[]" accept="image/jpeg,image/png,image/webp" multiple class="mt-1 text-xs">
                 </label>
+                <p id="aviso-fotos" class="hidden mt-3 rounded-lg border-l-4 border-red-600 bg-red-50 p-3 text-xs font-bold text-red-800"></p>
                 <div id="fotos-nuevas-vista" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3"></div>
 
                 <div class="mt-5 pt-4 border-t border-stone-200">
                     <span class="block text-xs font-bold uppercase text-[#3D3839]">🗺️ Imagen del mapa · Ficha Técnica, recuadro de ubicación (opcional)</span>
                     @if($ficha->foto_mapa)
                         <div class="mt-2 flex items-center gap-4">
-                            <img src="{{ route('marketing.propias.mapa', $ficha) }}" alt="Mapa" class="h-24 rounded border border-stone-300">
+                            <img src="{{ $ficha->urlMapa() }}" alt="Mapa" class="h-24 rounded border border-stone-300">
                             <label class="flex items-center gap-1 text-xs text-red-700"><input type="checkbox" name="quitar_mapa" value="1"> Quitar mapa</label>
                         </div>
                     @endif
@@ -314,17 +325,104 @@
                 etiquetar();
             });
 
-            // Vista previa de las fotos nuevas con el número que tendrán
+            // ---- Fotos nuevas: se reducen en el navegador si pesan mucho y se muestra el número que tendrán ----
+            const LIMITE_SERVIDOR = {{ (int) min(\App\Support\LimitesSubida::porArchivo(), 10 * 1024 * 1024) }};
+            const LIMITE_ENVIO = {{ (int) \App\Support\LimitesSubida::porEnvio() }};
+            const LADO_MAX = 2400;
+
+            async function reducir(archivo) {
+                if (!archivo.type.startsWith('image/')) return archivo;
+                const bmp = await createImageBitmap(archivo).catch(() => null);
+                if (!bmp) return archivo;
+                const escala = Math.min(1, LADO_MAX / Math.max(bmp.width, bmp.height));
+                if (escala === 1 && archivo.size <= Math.min(LIMITE_SERVIDOR, 1.5 * 1024 * 1024)) return archivo;
+                const c = document.createElement('canvas');
+                c.width = Math.round(bmp.width * escala);
+                c.height = Math.round(bmp.height * escala);
+                c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+                let calidad = 0.88, blob;
+                do {
+                    blob = await new Promise(r => c.toBlob(r, 'image/jpeg', calidad));
+                    calidad -= 0.1;
+                } while (blob && blob.size > LIMITE_SERVIDOR && calidad > 0.4);
+                if (!blob) return archivo;
+                const nombre = archivo.name.replace(/\.[^.]+$/, '') + '.jpg';
+                return new File([blob], nombre, { type: 'image/jpeg', lastModified: Date.now() });
+            }
+
+            const mb = (n) => (n / 1024 / 1024).toFixed(1) + ' MB';
+            const avisoFotos = document.getElementById('aviso-fotos');
+            const botonGuardar = document.querySelector('form button[type=submit]');
+
+            async function prepararInput(input, alTerminar) {
+                if (!input.files.length) { alTerminar([]); return; }
+                botonGuardar.disabled = true;
+                botonGuardar.dataset.texto ??= botonGuardar.textContent;
+                botonGuardar.textContent = 'Preparando fotos…';
+                const originales = [...input.files];
+                const listos = [];
+                for (const f of originales) listos.push({ original: f, final: await reducir(f) });
+                const dt = new DataTransfer();
+                listos.forEach(x => dt.items.add(x.final));
+                input.files = dt.files;
+                botonGuardar.disabled = false;
+                botonGuardar.textContent = botonGuardar.dataset.texto;
+                alTerminar(listos);
+            }
+
+            function revisarPeso() {
+                const total = [...document.querySelectorAll('input[type=file]')]
+                    .flatMap(i => [...i.files]).reduce((s, f) => s + f.size, 0);
+                const grandes = [...document.querySelectorAll('input[type=file]')]
+                    .flatMap(i => [...i.files]).filter(f => f.size > LIMITE_SERVIDOR);
+                let msg = '';
+                if (grandes.length) msg = 'Hay ' + grandes.length + ' archivo(s) que siguen pesando más de ' + mb(LIMITE_SERVIDOR) + ' y el servidor no los aceptará.';
+                else if (total > LIMITE_ENVIO * 0.95) msg = 'Las fotos juntas pesan ' + mb(total) + ' y el servidor acepta ' + mb(LIMITE_ENVIO) + ' por envío. Guarda en partes (algunas fotos ahora y otras después).';
+                avisoFotos.textContent = msg;
+                avisoFotos.classList.toggle('hidden', !msg);
+                return !msg;
+            }
+
             document.getElementById('fotos-nuevas').addEventListener('change', (e) => {
-                vistaNuevas.querySelectorAll('img').forEach(img => URL.revokeObjectURL(img.src));
-                vistaNuevas.replaceChildren();
-                for (const archivo of e.target.files) {
-                    const t = document.createElement('div');
-                    t.className = 'foto rounded-lg border-2 border-dashed p-1.5 text-center border-stone-200';
-                    t.innerHTML = '<div class="etiqueta"></div><img class="w-full h-28 object-cover rounded"><p class="mt-1 text-[10px] text-stone-500">Nueva</p>';
-                    t.querySelector('img').src = URL.createObjectURL(archivo);
-                    vistaNuevas.append(t);
-                }
+                prepararInput(e.target, (listos) => {
+                    vistaNuevas.querySelectorAll('img').forEach(img => URL.revokeObjectURL(img.src));
+                    vistaNuevas.replaceChildren();
+                    for (const { original, final } of listos) {
+                        const t = document.createElement('div');
+                        t.className = 'foto rounded-lg border-2 border-dashed p-1.5 text-center border-stone-200';
+                        t.innerHTML = '<div class="etiqueta"></div><img class="w-full h-28 object-cover rounded"><p class="peso mt-1 text-[10px] text-stone-500"></p>';
+                        t.querySelector('img').src = URL.createObjectURL(final);
+                        t.querySelector('.peso').textContent = 'Nueva · ' + (final !== original ? mb(original.size) + ' → ' + mb(final.size) : mb(final.size));
+                        vistaNuevas.append(t);
+                    }
+                    etiquetar();
+                    revisarPeso();
+                });
+            });
+
+            document.querySelector('input[name=foto_mapa]').addEventListener('change', (e) => {
+                prepararInput(e.target, () => revisarPeso());
+            });
+
+            document.querySelector('form[enctype]').addEventListener('submit', (e) => {
+                if (!revisarPeso()) { e.preventDefault(); avisoFotos.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            });
+
+            // ---- Arrastrar y soltar para reordenar fotos guardadas ----
+            let arrastrada = null;
+            fotos.querySelectorAll('.foto').forEach(t => t.setAttribute('draggable', 'true'));
+            fotos.addEventListener('dragstart', (e) => {
+                arrastrada = e.target.closest('.foto');
+                arrastrada?.classList.add('opacity-40');
+            });
+            fotos.addEventListener('dragend', () => { arrastrada?.classList.remove('opacity-40'); arrastrada = null; etiquetar(); });
+            fotos.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const destino = e.target.closest('.foto');
+                if (!arrastrada || !destino || destino === arrastrada) return;
+                const r = destino.getBoundingClientRect();
+                const antes = (e.clientX - r.left) < r.width / 2;
+                destino.parentNode.insertBefore(arrastrada, antes ? destino : destino.nextSibling);
                 etiquetar();
             });
 

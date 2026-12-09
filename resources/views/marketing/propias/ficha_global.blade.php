@@ -60,7 +60,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ficha global {{ $f->nombre }} · RMA Inmobiliaria</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('fonts/fichas/fonts.css') }}">
 <style>
 @page{size:8.5in 11.333in;margin:0}
 :root{--y:#f2cf1d;--y2:#d8ab08;--k:#0b0b0b;--gold:linear-gradient(180deg,#fbe14a 0%,#f0c40f 55%,#d9a906 100%)}
@@ -132,6 +132,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke
 .contacto .redes a{display:block;width:.36in;height:.36in}
 .contacto .redes svg{width:100%;height:100%}
 
+.exportando .ficha{box-shadow:none}
 @media print{
   body{background:none}
   .doc{padding:0;display:block}
@@ -143,7 +144,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke
 <body>
 <div class="doc">
   <div class="toolbar">
-    <a class="prim" href="#" onclick="window.print();return false;">🖨️ Imprimir / Guardar PDF</a>
+    <a class="prim" href="#" id="guardar-pdf">Guardar</a>
     <a href="{{ route('marketing.propias.imprimir', [$f, 'tecnica']) }}">Ver Ficha Técnica</a>
     <a href="{{ route('marketing.propias.edit', $f) }}">Volver a editar</a>
   </div>
@@ -228,5 +229,14 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke
     </div>
   </main>
 </div>
+<script src="{{ asset('vendor/fichas-pdf/html-to-image-1.11.13.js') }}"></script>
+<script src="{{ asset('vendor/fichas-pdf/jspdf-2.5.2.umd.min.js') }}"></script>
+<script src="{{ asset('js/descargar-ficha.js') }}"></script>
+<script>
+document.getElementById('guardar-pdf').addEventListener('click', (e) => {
+  e.preventDefault();
+  descargarFicha({ selector: '.ficha', ancho: 8.5, alto: 11.333, nombre: @json('Ficha-Global-' . (\Illuminate\Support\Str::slug($f->nombre) ?: 'RMA') . '.pdf'), boton: e.currentTarget });
+});
+</script>
 </body>
 </html>
