@@ -46,6 +46,17 @@ class FichaMarketing extends Model
         return array_values($this->fotos ?? []);
     }
 
+    /** URL estable de una foto (cambia si cambia el archivo, no si cambia el orden). */
+    public function urlFoto(string $ruta): string
+    {
+        return route('marketing.propias.foto', [$this, basename($ruta)]);
+    }
+
+    public function urlMapa(): ?string
+    {
+        return $this->foto_mapa ? route('marketing.propias.mapa', [$this, 'v' => substr(md5($this->foto_mapa), 0, 8)]) : null;
+    }
+
     public function portada(): ?string
     {
         return $this->fotosOrdenadas()[0] ?? null;

@@ -48,7 +48,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{ficha}', 'destroy')->name('destroy');
         Route::post('/{ficha}/duplicar', 'duplicar')->name('duplicar');
         Route::get('/{ficha}/ficha/{tipo}', 'imprimir')->whereIn('tipo', ['global', 'tecnica'])->name('imprimir');
-        Route::get('/{ficha}/foto/{indice}', 'foto')->whereNumber('indice')->name('foto');
+        Route::get('/{ficha}/foto/{archivo}', 'foto')->where('archivo', '[A-Za-z0-9._-]+')->name('foto');
         Route::get('/{ficha}/mapa', 'mapa')->name('mapa');
     });
 });

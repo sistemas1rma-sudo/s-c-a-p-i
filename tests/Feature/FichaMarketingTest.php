@@ -110,7 +110,7 @@ class FichaMarketingTest extends TestCase
             ->assertSee('Espacio sala')
             ->assertDontSee('PRECIO SUJETO A CAMBIO')
             ->assertSee('https://wa.me/524425515347', false)
-            ->assertSee(route('marketing.propias.foto', [$ficha, 0]), false);
+            ->assertSee($ficha->urlFoto($ficha->fotos[0]), false);
 
         $this->actingAs($mkt)->get(route('marketing.propias.imprimir', [$ficha, 'tecnica']))
             ->assertOk()
@@ -127,10 +127,10 @@ class FichaMarketingTest extends TestCase
             ->assertSee('img/logo-rma-blanco.png', false)
             ->assertSee('Autopista México–Querétaro 57')
             ->assertSee('Acceso controlado')
-            ->assertSee(route('marketing.propias.mapa', $ficha), false);
+            ->assertSee($ficha->urlMapa(), false);
 
-        $this->actingAs($mkt)->get(route('marketing.propias.foto', [$ficha, 1]))->assertOk();
-        $this->actingAs($mkt)->get(route('marketing.propias.foto', [$ficha, 9]))->assertNotFound();
+        $this->actingAs($mkt)->get(route('marketing.propias.foto', [$ficha, basename($ficha->fotos[1])]))->assertOk();
+        $this->actingAs($mkt)->get(route('marketing.propias.foto', [$ficha, 'no-existe.jpg']))->assertNotFound();
         $this->actingAs($mkt)->get(route('marketing.propias.index'))->assertOk()->assertSee('FM-' . $ficha->id);
         $this->actingAs($mkt)->get(route('marketing.propias.edit', $ficha))->assertOk()->assertSee('Sendas Balcanes 145');
     }
@@ -160,6 +160,60 @@ class FichaMarketingTest extends TestCase
             ->assertSee('name="amenidades_lista[]"', false)
             ->assertSee('value="Acceso controlado"', false)
             ->assertSee('<datalist id="opciones-caracteristicas">', false);
+    }
+
+    public function test_molde_general_prellena_formulario_y_exige_reemplazar_marcas(): void
+    {
+        $mkt = $this->usuario('marketing');
+
+        $this->actingAs($mkt)->get(route('marketing.propias.create', ['molde' => 1]))
+            ->assertOk()
+            ->assertSee('Formulario prellenado con el molde general')
+            ->assertSee('value="Habitacional"', false)
+            ->assertSee('value="2 meses"', false)
+            ->assertSee('value="Vialidades"', false)
+            ->assertSee('[ZONA]');
+
+        $this->actingAs($mkt)->get(route('marketing.propias.create'))
+            ->assertOk()
+            ->assertDontSee('Formulario prellenado con el molde general')
+            ->assertSee('Llenar con molde general');
+
+        // No se puede guardar si quedan textos del molde sin reemplazar
+        $this->actingAs($mkt)->post(route('marketing.propias.store'), $this->datos([
+            'descripcion' => 'Casa ubicada en [ZONA], Querétaro.',
+            'costo_mantenimiento' => '$[MONTO]',
+        ]))->assertSessionHasErrors(['descripcion', 'costo_mantenimiento']);
+        $this->assertSame(0, FichaMarketing::count());
+    }
+
+    public function test_cada_foto_tiene_url_propia_que_no_cambia_al_reordenar(): void
+    {
+        Storage::fake('local');
+        $mkt = $this->usuario('marketing');
+        $this->actingAs($mkt)->post(route('marketing.propias.store'), $this->datos([
+            'fotos_nuevas' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg'), UploadedFile::fake()->image('c.jpg')],
+        ]))->assertSessionHasNoErrors();
+        $ficha = FichaMarketing::firstOrFail();
+        [$a, $b, $c] = $ficha->fotos;
+        $urlC = $ficha->urlFoto($c);
+
+        $this->actingAs($mkt)->put(route('marketing.propias.update', $ficha), $this->datos([
+            'orden' => [$c, $a, $b], 'portada' => $c,
+        ]))->assertSessionHasNoErrors();
+        $ficha->refresh();
+
+        $this->assertSame($c, $ficha->fotos[0]);
+        $this->assertSame($urlC, $ficha->urlFoto($ficha->fotos[0]));
+        $this->assertCount(3, array_unique(array_map(fn ($r) => $ficha->urlFoto($r), $ficha->fotos)));
+        $this->actingAs($mkt)->get($urlC)->assertOk();
+
+        // La vista de la ficha usa esas URLs y el botón descarga el PDF
+        $this->actingAs($mkt)->get(route('marketing.propias.imprimir', [$ficha, 'global']))
+            ->assertSee($urlC, false)
+            ->assertSee('id="guardar-pdf">Guardar</a>', false)
+            ->assertSee('js/descargar-ficha.js', false)
+            ->assertDontSee('Imprimir / Guardar PDF');
     }
 
     public function test_reordena_cambia_portada_quita_y_agrega_fotos(): void

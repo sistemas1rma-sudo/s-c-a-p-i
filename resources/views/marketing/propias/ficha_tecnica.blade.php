@@ -57,7 +57,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ficha técnica {{ $f->nombre }} · RMA Inmobiliaria</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('fonts/fichas/fonts.css') }}">
 <style>
 @page{size:8.5in 11in;margin:0}
 :root{--y:#cdb303;--yd:#b39d02;--k:#232323;--line:#d6d6d6;--ink:#1d1d1d;--pad:.5in}
@@ -254,6 +254,10 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 .page.c3 .kv div,.page.c3 .t2 td,.page.c3 .dist td,.page.c3 .desc{font-size:8.8pt}
 .page.c3 .title h1{font-size:15pt}
 .page.c3 .h2line,.page.c3 .bandh{font-size:14pt}
+/* Exportar a PDF: cada hoja con la geometría exacta de impresión */
+.exportando .page{width:8.5in!important;max-width:none!important;height:auto!important;min-height:11in!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.exportando .page:not(.c3){padding:.4in .55in .36in!important}
+.exportando .foot,.exportando .contact{margin-top:auto!important}
 @media print{.dl{display:none!important}.page{height:auto;min-height:10.98in;overflow:visible}}
 </style>
 </head>
@@ -262,7 +266,7 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 
 <div class="doc">
 <div class="dl">
-  <a href="#" onclick="window.print();return false;"><svg class="i"><use href="#doc"/></svg>Imprimir / Guardar PDF</a>
+  <a href="#" id="guardar-pdf"><svg class="i"><use href="#doc"/></svg>Guardar</a>
   <a class="light" href="{{ route('marketing.propias.imprimir', [$f, 'global']) }}"><svg class="i"><use href="#ext"/></svg>Ver Ficha Global</a>
   <a class="light" href="{{ route('marketing.propias.edit', $f) }}"><svg class="i"><use href="#gear"/></svg>Volver a editar</a>
 </div>
@@ -413,6 +417,15 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
   });
   document.body.classList.remove('medir');
 })();
+</script>
+<script src="{{ asset('vendor/fichas-pdf/html-to-image-1.11.13.js') }}"></script>
+<script src="{{ asset('vendor/fichas-pdf/jspdf-2.5.2.umd.min.js') }}"></script>
+<script src="{{ asset('js/descargar-ficha.js') }}"></script>
+<script>
+document.getElementById('guardar-pdf').addEventListener('click', (e) => {
+  e.preventDefault();
+  descargarFicha({ selector: '.page', ancho: 8.5, alto: 11, nombre: @json('Ficha-Tecnica-' . (\Illuminate\Support\Str::slug($f->nombre) ?: 'RMA') . '.pdf'), boton: e.currentTarget });
+});
 </script>
 </body>
 </html>

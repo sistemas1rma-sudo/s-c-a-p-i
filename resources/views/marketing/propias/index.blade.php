@@ -15,6 +15,7 @@
                     <input type="search" name="q" value="{{ $buscar }}" placeholder="Buscar nombre, zona o domicilio…"
                            class="rounded-lg px-3 py-2 text-xs text-[#1C2020] w-64">
                 </form>
+                <a href="{{ route('marketing.propias.create', ['molde' => 1]) }}" class="bg-white hover:bg-amber-50 text-[#1C2020] text-xs font-bold px-4 py-2 rounded-lg transition">📋 Nueva con molde</a>
                 <a href="{{ route('marketing.propias.create') }}" class="bg-[#CCB203] hover:bg-[#B8AD62] text-[#1C2020] text-xs font-bold px-4 py-2 rounded-lg transition">
                     ➕ Nueva ficha
                 </a>
