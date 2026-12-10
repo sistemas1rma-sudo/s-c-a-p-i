@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <style>
+        @include('layouts._tipografia_pdf')
+        .precio, .operacion, .ubicacion-bar, .section-title, .car-val, .media-btn, .cta-info { font-family: 'Poppins', 'Open Sans', sans-serif; }
         @page { margin: 0; }
-        body { font-family: DejaVu Sans, sans-serif; background-color: #1C2020; color: #FFFFFF; margin: 0; padding: 0; }
+        body { font-family: 'Open Sans', DejaVu Sans, sans-serif; background-color: #1C2020; color: #FFFFFF; margin: 0; padding: 0; }
         .hero { position: relative; width: 100%; height: 390px; background-color: #3D3839; border-bottom: 6px solid #CCB203; overflow: hidden; }
         .hero img { width: 100%; height: 390px; object-fit: cover; }
         .badge-precio { background-color: #CCB203; color: #1C2020; padding: 14px 24px; text-align: center; }
@@ -87,7 +89,7 @@
         <table class="footer-table">
             <tr>
                 <td style="width: 55%;">
-                    <strong style="color: #CCB203; font-size: 12px;">RMA INMOBILIARIA</strong><br>
+                    <strong class="rma-logo" style="color: #CCB203; font-size: 13px;">RMA INMOBILIARIA</strong><br>
                     📲 WhatsApp: <strong>442-278-3328</strong><br>
                     🌐 www.rmainmobiliaria.com.mx
                 </td>

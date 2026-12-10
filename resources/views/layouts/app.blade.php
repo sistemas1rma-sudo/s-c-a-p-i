@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'SCAPI — RMA Inmobiliaria')</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    @include('layouts._tipografia')
 </head>
 <body class="bg-[#DEE0E1] text-[#1C2020] min-h-screen flex">
     <!-- Sidebar Lateral (#1C2020 Negro Carbón) -->
     <aside class="w-64 bg-[#1C2020] text-white flex flex-col shrink-0 shadow-xl">
         <div class="p-5 border-b border-[#3D3839]">
-            <span class="text-[11px] font-bold tracking-widest text-[#CCB203] uppercase">RMA Inmobiliaria</span>
+            <span class="rma-logo text-[13px] tracking-[0.18em] text-[#CCB203]">RMA INMOBILIARIA</span>
             <h1 class="text-xl font-bold tracking-tight mt-0.5 text-white">SCAPI <span class="text-xs font-normal text-[#B8AD62]">v2.0</span></h1>
         </div>
 
