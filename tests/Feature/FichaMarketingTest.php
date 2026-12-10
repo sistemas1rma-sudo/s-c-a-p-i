@@ -34,7 +34,6 @@ class FichaMarketingTest extends TestCase
             'precio' => 7500,
             'zona' => 'Sendas Residencial',
             'incluye_mantenimiento' => 'Sí',
-            'telefono_contacto' => '442 551 5347',
             'url_google_maps' => 'https://maps.app.goo.gl/hfBrZwtvdbDWHSdm9',
             'url_video' => 'https://youtube.com/shorts/p5nR82-Q8D4',
             'recamaras' => 2,
@@ -115,6 +114,12 @@ class FichaMarketingTest extends TestCase
         $this->actingAs($mkt)->get(route('marketing.propias.imprimir', [$ficha, 'tecnica']))
             ->assertOk()
             ->assertSee('SENDAS BALCANES 145')
+            // Solo dos números fijos: WhatsApp 442 551 5347 y teléfono 442 598 3528
+            ->assertSee('https://wa.me/524425515347', false)
+            ->assertSee('tel:+524425983528', false)
+            ->assertSee('442 551 5347')
+            ->assertSee('442 598 3528')
+            ->assertDontSee('278')
             ->assertSee('118.55')
             ->assertSee('Galeta')
             ->assertSee('Sí (1 mediana)')
@@ -232,6 +237,15 @@ class FichaMarketingTest extends TestCase
         ]))->assertSessionHasErrors('fotos_nuevas.0');
         $this->assertStringContainsString('HEIC', session('errors')->first('fotos_nuevas.0'));
         $this->assertSame(0, FichaMarketing::count());
+    }
+
+    public function test_el_formulario_ya_no_pide_telefono(): void
+    {
+        $mkt = $this->usuario('marketing');
+        $this->actingAs($mkt)->get(route('marketing.propias.create'))
+            ->assertOk()
+            ->assertDontSee('name="telefono_contacto"', false);
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('fichas_marketing', 'telefono_contacto'));
     }
 
     public function test_reordena_cambia_portada_quita_y_agrega_fotos(): void

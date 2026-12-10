@@ -131,7 +131,7 @@ class LandingTest extends TestCase
         $mkt = $this->usuario('marketing');
         $this->actingAs($mkt)->post(route('marketing.propias.store'), [
             'nombre' => 'Sendas Balcanes 145', 'operacion' => 'Renta', 'tipo_inmueble' => 'Departamento', 'precio' => 7500,
-            'zona' => 'Sendas Residencial', 'incluye_mantenimiento' => 'Sí', 'telefono_contacto' => '442 551 5347',
+            'zona' => 'Sendas Residencial', 'incluye_mantenimiento' => 'Sí',
             'url_video' => 'https://youtube.com/shorts/p5nR82-Q8D4', 'recamaras' => 2, 'banos' => 1, 'terreno_m2' => 90,
             'condominio' => 'Sí', 'amueblado' => 'No', 'aval_sin_poliza' => 'No', 'facturacion' => 'No',
             'descripcion' => 'Departamento iluminado.', 'amenidades_lista' => ['Alberca'],

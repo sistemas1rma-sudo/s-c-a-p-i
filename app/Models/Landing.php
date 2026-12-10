@@ -147,7 +147,7 @@ class Landing extends Model
         }
 
         $descripcion = implode("\n\n", $f->parrafos('descripcion')) ?: implode('. ', $f->lineas('caracteristicas'));
-        $whatsapp = preg_replace('/\D/', '', (string) ($f->telefono_contacto ?: config('rma.telefono_contacto')));
+        $whatsapp = preg_replace('/\D/', '', (string) config('rma.telefono_whatsapp'));
         if (strlen($whatsapp) === 10) {
             $whatsapp = '52' . $whatsapp;
         }

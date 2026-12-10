@@ -28,7 +28,7 @@
 <body>
     <div class="top-bar">
         <h1><span class="rma-logo">RMA INMOBILIARIA</span> — FICHA TÉCNICA</h1>
-        <p>Prol. Constituyentes Ote. 101, Fracc. Zen, Mirador, 76246 Santiago de Querétaro, Qro. | Tel: 442-278-3328</p>
+        <p>Prol. Constituyentes Ote. 101, Fracc. Zen, Mirador, 76246 Santiago de Querétaro, Qro. | WhatsApp: {{ config('rma.telefono_whatsapp') }} · Tel: {{ config('rma.telefono_oficina') }}</p>
     </div>
 
     <div class="precio-banner">
@@ -96,7 +96,7 @@
     @endif
 
     <div class="footer">
-        Para más información puedes comunicarte a: <strong>442-278-3328 / 442-551-5347</strong> · rma.inmobiliariaqro@gmail.com<br>
+        Para más información puedes comunicarte a: WhatsApp <strong>{{ config('rma.telefono_whatsapp') }}</strong> · Tel. <strong>{{ config('rma.telefono_oficina') }}</strong> · rma.inmobiliariaqro@gmail.com<br>
         CONSULTA NUESTROS TÉRMINOS Y CONDICIONES EN WWW.RMAINMOBILIARIA.COM.MX/TERMS-AND-CONDITIONS/
     </div>
 </body>

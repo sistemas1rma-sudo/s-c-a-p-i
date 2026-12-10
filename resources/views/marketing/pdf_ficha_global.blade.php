@@ -90,7 +90,7 @@
             <tr>
                 <td style="width: 55%;">
                     <strong class="rma-logo" style="color: #CCB203; font-size: 13px;">RMA INMOBILIARIA</strong><br>
-                    📲 WhatsApp: <strong>442-278-3328</strong><br>
+                    📲 WhatsApp: <strong>{{ config('rma.telefono_whatsapp') }}</strong> · ☎ {{ config('rma.telefono_oficina') }}<br>
                     🌐 www.rmainmobiliaria.com.mx
                 </td>
                 <td style="width: 45%; text-align: right;">

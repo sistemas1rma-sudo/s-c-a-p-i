@@ -147,7 +147,7 @@ class FichaMarketing extends Model
 
     public function enlaceWhatsapp(): ?string
     {
-        $digitos = preg_replace('/\D/', '', (string) $this->telefono_contacto);
+        $digitos = preg_replace('/\D/', '', (string) config('rma.telefono_whatsapp'));
 
         return $digitos !== '' ? 'https://wa.me/52' . $digitos : null;
     }
