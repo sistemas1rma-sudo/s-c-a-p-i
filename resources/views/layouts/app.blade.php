@@ -51,8 +51,14 @@
                 <a href="#" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-stone-300 hover:bg-[#3D3839]/60 transition">
                     <span>🏘️</span> Cartera de Inmuebles
                 </a>
-                <a href="#" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-stone-300 hover:bg-[#3D3839]/60 transition">
-                    <span>🌐</span> Landing Pages (Zonas)
+                <a href="{{ route('marketing.flyers.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('marketing.flyers.*') ? 'bg-[#3D3839] text-white font-semibold border-l-4 border-[#CCB203]' : 'text-stone-300 hover:bg-[#3D3839]/60' }} transition">
+                    <span>🖼️</span> Creador de Flyers
+                </a>
+                <a href="{{ route('marketing.landings.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ (request()->routeIs('marketing.landings.*') && ! request()->routeIs('marketing.landings.prospectos*')) ? 'bg-[#3D3839] text-white font-semibold border-l-4 border-[#CCB203]' : 'text-stone-300 hover:bg-[#3D3839]/60' }} transition">
+                    <span>🌐</span> Landing Pages
+                </a>
+                <a href="{{ route('marketing.landings.prospectos') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('marketing.landings.prospectos*') ? 'bg-[#3D3839] text-white font-semibold border-l-4 border-[#CCB203]' : 'text-stone-300 hover:bg-[#3D3839]/60' }} transition">
+                    <span>📇</span> Prospectos de Landings
                 </a>
             @endif
 
@@ -104,5 +110,6 @@
             @yield('content')
         </div>
     </main>
+    @stack('scripts')
 </body>
 </html>

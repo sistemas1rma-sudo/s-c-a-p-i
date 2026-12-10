@@ -13,7 +13,10 @@ return [
     'email' => 'rma.inmobiliariaqro@gmail.com',
     'facebook_nombre' => 'RMA Inmobiliaria',
     'facebook_url' => 'https://www.facebook.com/inmobiliariaRMA',
-    'instagram_url' => 'https://www.instagram.com/rma_inmobiliaria',
+    'instagram_url' => 'https://www.instagram.com/rma_inmobiliaria/',
+    'email_marketing' => 'mkt@rmainmobiliaria.com.mx',
+    'youtube_url' => 'https://www.youtube.com/@rmainmobiliaria',
+    'sitio_url' => 'https://www.rmainmobiliaria.com.mx/',
     'terminos_url' => 'https://www.rmainmobiliaria.com.mx/terms-and-conditions/',
 
     // Categorías sugeridas para "Beneficios de la ubicación"
