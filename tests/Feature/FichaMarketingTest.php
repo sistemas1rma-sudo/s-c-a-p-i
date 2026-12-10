@@ -216,6 +216,24 @@ class FichaMarketingTest extends TestCase
             ->assertDontSee('Imprimir / Guardar PDF');
     }
 
+    public function test_formulario_acepta_heic_y_el_servidor_rechaza_heic_sin_convertir_con_mensaje_claro(): void
+    {
+        Storage::fake('local');
+        $mkt = $this->usuario('marketing');
+
+        $this->actingAs($mkt)->get(route('marketing.propias.create'))
+            ->assertOk()
+            ->assertSee('image/heic,image/heif,.heic,.heif', false)
+            ->assertSee('heic-to-1.6.7.js', false);
+
+        // Si por algún motivo llega una HEIC sin convertir, no se guarda y se explica por qué
+        $this->actingAs($mkt)->post(route('marketing.propias.store'), $this->datos([
+            'fotos_nuevas' => [UploadedFile::fake()->create('IMG_0001.HEIC', 300, 'image/heic')],
+        ]))->assertSessionHasErrors('fotos_nuevas.0');
+        $this->assertStringContainsString('HEIC', session('errors')->first('fotos_nuevas.0'));
+        $this->assertSame(0, FichaMarketing::count());
+    }
+
     public function test_reordena_cambia_portada_quita_y_agrega_fotos(): void
     {
         Storage::fake('local');
