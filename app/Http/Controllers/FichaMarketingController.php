@@ -195,6 +195,14 @@ class FichaMarketingController extends Controller
     {
         $siNo = Rule::in(FichaMarketing::OPCIONES_SI_NO);
 
+        // Las HEIC se convierten a JPG en el navegador; si alguna llega sin convertir se explica cuál
+        $sinHeic = function (string $atributo, $archivo, \Closure $falla) {
+            if ($archivo instanceof \Illuminate\Http\UploadedFile && $archivo->isValid()
+                && preg_match('#^image/hei[cf]#i', (string) $archivo->getMimeType())) {
+                $falla('La foto «' . $archivo->getClientOriginalName() . '» es HEIC (iPhone) y no se alcanzó a convertir. Vuelve a elegirla y espera a que en la vista previa diga «HEIC → JPG» antes de guardar.');
+            }
+        };
+
         return $request->validate([
             'nombre' => 'required|string|max:255',
             'operacion' => ['required', Rule::in(FichaMarketing::OPERACIONES)],
@@ -254,13 +262,13 @@ class FichaMarketingController extends Controller
             'ben_categoria.*' => 'nullable|string|max:80',
 
             'fotos_nuevas' => 'nullable|array|max:' . self::MAX_FOTOS,
-            'fotos_nuevas.*' => 'image|mimes:jpeg,jpg,png,webp|max:10240',
+            'fotos_nuevas.*' => ['bail', $sinHeic, 'image', 'mimes:jpeg,jpg,png,webp', 'max:10240'],
             'orden' => 'nullable|array',
             'orden.*' => ['string', Rule::in($ficha?->fotosOrdenadas() ?? [])],
             'quitar' => 'nullable|array',
             'quitar.*' => ['string', Rule::in($ficha?->fotosOrdenadas() ?? [])],
             'portada' => 'nullable|string',
-            'foto_mapa' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:10240',
+            'foto_mapa' => ['nullable', 'bail', $sinHeic, 'image', 'mimes:jpeg,jpg,png,webp', 'max:10240'],
             'quitar_mapa' => 'nullable|boolean',
         ], [
             'precio.gt' => 'Ingresa un precio mayor a cero.',

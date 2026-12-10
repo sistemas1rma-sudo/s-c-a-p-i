@@ -353,11 +353,11 @@
 
             // ---- HEIC / HEIF (fotos de iPhone): se convierten a JPG en el navegador ----
             const MARCAS_HEIC = ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1'];
+            // Se revisa el contenido real del archivo: hay fotos HEIC que llegan con nombre .jpg
             async function esHeic(archivo) {
-                if (/\.(heic|heif)$/i.test(archivo.name) || /^image\/hei[cf]/i.test(archivo.type)) return true;
-                if (archivo.type && archivo.type !== 'application/octet-stream') return false;
                 const cabecera = new TextDecoder('latin1').decode(await archivo.slice(4, 12).arrayBuffer());
-                return cabecera.startsWith('ftyp') && MARCAS_HEIC.includes(cabecera.slice(4).trim());
+                if (cabecera.startsWith('ftyp')) return MARCAS_HEIC.includes(cabecera.slice(4).trim());
+                return /\.(heic|heif)$/i.test(archivo.name) || /^image\/hei[cf]/i.test(archivo.type);
             }
             let cargaHeic = null;
             function cargarConvertidorHeic() {
@@ -380,9 +380,19 @@
             const mb = (n) => (n / 1024 / 1024).toFixed(1) + ' MB';
             const errorFotos = document.getElementById('error-fotos');
             const avisoFotos = document.getElementById('aviso-fotos');
-            const botonGuardar = document.querySelector('form button[type=submit]');
+            // Botón "Guardar" del formulario de la ficha (no confundir con otros formularios de la página)
+            const formulario = document.querySelector('form[enctype="multipart/form-data"]');
+            const botonGuardar = formulario.querySelector('button[type=submit]');
 
+            // Mientras se convierten/reducen fotos no se debe enviar el formulario (se enviaría la foto original)
+            const pendientes = new Set();
             async function prepararInput(input, alTerminar) {
+                const trabajo = prepararInputAhora(input, alTerminar);
+                pendientes.add(trabajo);
+                try { await trabajo; } finally { pendientes.delete(trabajo); }
+            }
+
+            async function prepararInputAhora(input, alTerminar) {
                 if (!input.files.length) { alTerminar([]); return; }
                 botonGuardar.disabled = true;
                 botonGuardar.dataset.texto ??= botonGuardar.textContent;
@@ -399,7 +409,13 @@
                             archivo = await convertirHeic(f);
                             botonGuardar.textContent = 'Preparando fotos…';
                         }
-                        listos.push({ original: f, final: await reducir(archivo), heic });
+                        let final = await reducir(archivo);
+                        // Si el navegador no pudo leerla como imagen normal, se intenta como HEIC
+                        if (!heic && final === archivo && !(await createImageBitmap(archivo).then(() => true, () => false))) {
+                            heic = true;
+                            final = await reducir(await convertirHeic(f));
+                        }
+                        listos.push({ original: f, final, heic });
                     } catch (error) {
                         console.error('No se pudo preparar', f.name, error);
                         fallidas.push(f.name);
@@ -451,7 +467,18 @@
                 prepararInput(e.target, () => revisarPeso());
             });
 
-            document.querySelector('form[enctype]').addEventListener('submit', (e) => {
+            formulario.addEventListener('submit', async (e) => {
+                if (pendientes.size) {
+                    // Esperar a que terminen las fotos y enviar en cuanto estén listas
+                    e.preventDefault();
+                    botonGuardar.disabled = true;
+                    botonGuardar.textContent = 'Terminando de preparar fotos…';
+                    await Promise.allSettled([...pendientes]);
+                    botonGuardar.disabled = false;
+                    botonGuardar.textContent = botonGuardar.dataset.texto || botonGuardar.textContent;
+                    formulario.requestSubmit(botonGuardar);
+                    return;
+                }
                 if (!revisarPeso()) { e.preventDefault(); avisoFotos.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
             });
 
