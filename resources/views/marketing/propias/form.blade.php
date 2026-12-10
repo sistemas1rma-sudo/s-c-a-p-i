@@ -237,9 +237,10 @@
                 </div>
 
                 <label class="block">
-                    <span class="block text-xs font-bold uppercase text-[#3D3839]">Agregar fotografías (JPG, PNG o WEBP · máx. 10 MB c/u · se agregan al final)</span>
-                    <input type="file" id="fotos-nuevas" name="fotos_nuevas[]" accept="image/jpeg,image/png,image/webp" multiple class="mt-1 text-xs">
+                    <span class="block text-xs font-bold uppercase text-[#3D3839]">Agregar fotografías (JPG, PNG, WEBP o HEIC de iPhone · se agregan al final)</span>
+                    <input type="file" id="fotos-nuevas" name="fotos_nuevas[]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple class="mt-1 text-xs">
                 </label>
+                <p id="error-fotos" class="hidden mt-3 rounded-lg border-l-4 border-amber-500 bg-amber-50 p-3 text-xs font-bold text-amber-900"></p>
                 <p id="aviso-fotos" class="hidden mt-3 rounded-lg border-l-4 border-red-600 bg-red-50 p-3 text-xs font-bold text-red-800"></p>
                 <div id="fotos-nuevas-vista" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3"></div>
 
@@ -251,7 +252,7 @@
                             <label class="flex items-center gap-1 text-xs text-red-700"><input type="checkbox" name="quitar_mapa" value="1"> Quitar mapa</label>
                         </div>
                     @endif
-                    <input type="file" name="foto_mapa" accept="image/jpeg,image/png,image/webp" class="mt-2 text-xs">
+                    <input type="file" name="foto_mapa" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" class="mt-2 text-xs">
                 </div>
             </div>
 
@@ -350,7 +351,34 @@
                 return new File([blob], nombre, { type: 'image/jpeg', lastModified: Date.now() });
             }
 
+            // ---- HEIC / HEIF (fotos de iPhone): se convierten a JPG en el navegador ----
+            const MARCAS_HEIC = ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1'];
+            async function esHeic(archivo) {
+                if (/\.(heic|heif)$/i.test(archivo.name) || /^image\/hei[cf]/i.test(archivo.type)) return true;
+                if (archivo.type && archivo.type !== 'application/octet-stream') return false;
+                const cabecera = new TextDecoder('latin1').decode(await archivo.slice(4, 12).arrayBuffer());
+                return cabecera.startsWith('ftyp') && MARCAS_HEIC.includes(cabecera.slice(4).trim());
+            }
+            let cargaHeic = null;
+            function cargarConvertidorHeic() {
+                cargaHeic ??= new Promise((ok, falla) => {
+                    const script = document.createElement('script');
+                    script.src = @json(asset('vendor/heic/heic-to-1.6.7.js'));
+                    script.onload = () => ok(window.HeicTo);
+                    script.onerror = () => { cargaHeic = null; falla(new Error('No se pudo cargar el convertidor HEIC')); };
+                    document.head.append(script);
+                });
+                return cargaHeic;
+            }
+            async function convertirHeic(archivo) {
+                const heicTo = await cargarConvertidorHeic();
+                const blob = await heicTo({ blob: archivo, type: 'image/jpeg', quality: 0.92 });
+                const nombre = archivo.name.replace(/\.[^.]+$/, '') + '.jpg';
+                return new File([blob], nombre, { type: 'image/jpeg', lastModified: Date.now() });
+            }
+
             const mb = (n) => (n / 1024 / 1024).toFixed(1) + ' MB';
+            const errorFotos = document.getElementById('error-fotos');
             const avisoFotos = document.getElementById('aviso-fotos');
             const botonGuardar = document.querySelector('form button[type=submit]');
 
@@ -361,7 +389,26 @@
                 botonGuardar.textContent = 'Preparando fotos…';
                 const originales = [...input.files];
                 const listos = [];
-                for (const f of originales) listos.push({ original: f, final: await reducir(f) });
+                const fallidas = [];
+                for (const [i, f] of originales.entries()) {
+                    try {
+                        let archivo = f, heic = false;
+                        if (await esHeic(f)) {
+                            heic = true;
+                            botonGuardar.textContent = 'Convirtiendo HEIC (' + (i + 1) + ' de ' + originales.length + ')…';
+                            archivo = await convertirHeic(f);
+                            botonGuardar.textContent = 'Preparando fotos…';
+                        }
+                        listos.push({ original: f, final: await reducir(archivo), heic });
+                    } catch (error) {
+                        console.error('No se pudo preparar', f.name, error);
+                        fallidas.push(f.name);
+                    }
+                }
+                errorFotos.textContent = fallidas.length
+                    ? 'No se pudo leer: ' + fallidas.join(', ') + '. Esa(s) foto(s) no se subirán; conviértelas a JPG o intenta con otra copia del archivo.'
+                    : '';
+                errorFotos.classList.toggle('hidden', !fallidas.length);
                 const dt = new DataTransfer();
                 listos.forEach(x => dt.items.add(x.final));
                 input.files = dt.files;
@@ -387,12 +434,12 @@
                 prepararInput(e.target, (listos) => {
                     vistaNuevas.querySelectorAll('img').forEach(img => URL.revokeObjectURL(img.src));
                     vistaNuevas.replaceChildren();
-                    for (const { original, final } of listos) {
+                    for (const { original, final, heic } of listos) {
                         const t = document.createElement('div');
                         t.className = 'foto rounded-lg border-2 border-dashed p-1.5 text-center border-stone-200';
                         t.innerHTML = '<div class="etiqueta"></div><img class="w-full h-28 object-cover rounded"><p class="peso mt-1 text-[10px] text-stone-500"></p>';
                         t.querySelector('img').src = URL.createObjectURL(final);
-                        t.querySelector('.peso').textContent = 'Nueva · ' + (final !== original ? mb(original.size) + ' → ' + mb(final.size) : mb(final.size));
+                        t.querySelector('.peso').textContent = 'Nueva · ' + (heic ? 'HEIC → JPG · ' : '') + (final !== original ? mb(original.size) + ' → ' + mb(final.size) : mb(final.size));
                         vistaNuevas.append(t);
                     }
                     etiquetar();

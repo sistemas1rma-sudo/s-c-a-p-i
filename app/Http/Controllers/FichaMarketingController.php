@@ -265,7 +265,10 @@ class FichaMarketingController extends Controller
         ], [
             'precio.gt' => 'Ingresa un precio mayor a cero.',
             'not_regex' => 'El campo :attribute todavía tiene texto del molde entre [CORCHETES]; reemplázalo con el dato real.',
-            'fotos_nuevas.*.image' => 'Cada archivo de fotografía debe ser una imagen.',
+            'fotos_nuevas.*.image' => 'La fotografía nueva #:position no es una imagen admitida (JPG, PNG o WEBP). Las fotos HEIC de iPhone se convierten solas en el navegador: si llegó una sin convertir, actualiza Chrome o Edge e intenta de nuevo.',
+            'fotos_nuevas.*.mimes' => 'La fotografía nueva #:position debe ser JPG, PNG o WEBP (las HEIC se convierten solas en el navegador).',
+            'foto_mapa.image' => 'La imagen del mapa debe ser JPG, PNG o WEBP (las HEIC se convierten solas en el navegador).',
+            'foto_mapa.mimes' => 'La imagen del mapa debe ser JPG, PNG o WEBP (las HEIC se convierten solas en el navegador).',
             'fotos_nuevas.*.max' => 'Cada fotografía debe pesar máximo 10 MB.',
             'fotos_nuevas.*.uploaded' => 'La fotografía nueva #:position no se pudo subir: pesa más de lo que permite el servidor (' . ini_get('upload_max_filesize') . ' por archivo).',
             'foto_mapa.uploaded' => 'La imagen del mapa no se pudo subir: pesa más de lo que permite el servidor (' . ini_get('upload_max_filesize') . ').',
