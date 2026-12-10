@@ -18,7 +18,6 @@
             ['url_google_maps', 'Enlace Google Maps', 'url'],
             ['incluye_mantenimiento', 'Incluye mantenimiento', $siNo],
             ['costo_mantenimiento', 'Costo de mantenimiento', 'text', false, 'Ej. $1,200'],
-            ['telefono_contacto', 'Teléfono / WhatsApp del asesor', 'tel', false, 'Ej. 442-551-5347'],
             ['url_video', 'Enlace de video', 'url'],
             ['url_fotos', 'Enlace de fotos compartidas', 'url'],
             ['url_descripcion', 'Enlace de descripción', 'url'],

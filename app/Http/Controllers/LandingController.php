@@ -46,7 +46,7 @@ class LandingController extends Controller
         return view('marketing.landings.form', ['landing' => new Landing([
             'titulo' => 'Casa en renta',
             'ubicacion' => 'Querétaro',
-            'whatsapp' => '52' . preg_replace('/\D/', '', config('rma.telefono_contacto')),
+            'whatsapp' => '52' . preg_replace('/\D/', '', config('rma.telefono_whatsapp')),
         ])]);
     }
 

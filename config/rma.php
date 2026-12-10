@@ -6,10 +6,10 @@
  */
 return [
     'direccion' => 'Prol. Constituyentes Ote. 101, Fraccionamiento Zen, El Mirador, 76246 Santiago de Querétaro, Qro.',
-    // Teléfono de oficina (encabezado de la Ficha Técnica)
-    'telefono_oficina' => '442-598-3528',
-    // Teléfono / WhatsApp general (pie "Para más información")
-    'telefono_contacto' => '442-278-3328',
+    // Números de contacto fijos de las fichas (no se capturan por ficha):
+    // ícono de WhatsApp → telefono_whatsapp · ícono de teléfono → telefono_oficina
+    'telefono_whatsapp' => '442 551 5347',
+    'telefono_oficina' => '442 598 3528',
     'email' => 'rma.inmobiliariaqro@gmail.com',
     'facebook_nombre' => 'RMA Inmobiliaria',
     'facebook_url' => 'https://www.facebook.com/inmobiliariaRMA',

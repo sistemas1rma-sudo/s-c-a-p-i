@@ -7,8 +7,11 @@
     $num = fn ($n) => ($n === null || $n === '') ? null : rtrim(rtrim(number_format((float) $n, 2, '.', ','), '0'), '.');
     $digitos = fn ($t) => preg_replace('/\D/', '', (string) $t);
 
-    $telAsesor = $f->telefono_contacto ?: $rma['telefono_contacto'];
-    $waAsesor = 'https://wa.me/52' . $digitos($telAsesor);
+    // Números fijos de RMA (config/rma.php): WhatsApp y teléfono
+    $telWhatsapp = $rma['telefono_whatsapp'];
+    $waUrl = 'https://wa.me/52' . $digitos($telWhatsapp);
+    $telOficina = $rma['telefono_oficina'];
+    $telUrl = 'tel:+52' . $digitos($telOficina);
     $mapsUrl = $esUrl($f->url_google_maps) ? $f->url_google_maps : null;
 
     $datosGenerales = array_values(array_filter([
@@ -277,9 +280,9 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
     <img src="{{ asset('img/logo-rma-blanco.png') }}" alt="RMA Inmobiliaria">
     <div class="info">
       <div class="row addr"><svg class="i"><use href="#pin"/></svg><span>{{ $rma['direccion'] }}</span></div>
-      <a class="row" href="{{ $waAsesor }}"><svg class="i"><use href="#wa"/></svg>{{ $telAsesor }}</a>
+      <a class="row" href="{{ $waUrl }}"><svg class="i"><use href="#wa"/></svg>{{ $telWhatsapp }}</a>
       <a class="row" href="{{ $rma['facebook_url'] }}"><svg class="i"><use href="#fb"/></svg>{{ $rma['facebook_nombre'] }}</a>
-      <a class="row" href="tel:+52{{ $digitos($rma['telefono_oficina']) }}"><svg class="i"><use href="#ph"/></svg>{{ $rma['telefono_oficina'] }}</a>
+      <a class="row" href="{{ $telUrl }}"><svg class="i"><use href="#ph"/></svg>{{ $telOficina }}</a>
     </div>
     <i class="stripe"></i><i class="stripe2"></i>
   </div>
@@ -395,8 +398,8 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
     <img src="{{ asset('img/logo-rma-negro.png') }}" alt="RMA Inmobiliaria">
     <div>
       <p>Para más información puedes comunicarte a:</p>
-      <a class="row" href="https://wa.me/52{{ $digitos($rma['telefono_contacto']) }}"><svg class="i"><use href="#wa"/></svg>{{ $rma['telefono_contacto'] }}</a>
-      <a class="row" href="tel:+52{{ $digitos($rma['telefono_contacto']) }}"><svg class="i"><use href="#ph"/></svg>{{ $rma['telefono_contacto'] }}</a>
+      <a class="row" href="{{ $waUrl }}"><svg class="i"><use href="#wa"/></svg>{{ $telWhatsapp }}</a>
+      <a class="row" href="{{ $telUrl }}"><svg class="i"><use href="#ph"/></svg>{{ $telOficina }}</a>
       <a class="row mail" href="mailto:{{ $rma['email'] }}"><svg class="i"><use href="#mail"/></svg>{{ $rma['email'] }}</a>
     </div>
   </div>

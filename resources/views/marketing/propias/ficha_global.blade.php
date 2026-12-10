@@ -13,7 +13,7 @@
     $lenPrecio = mb_strlen($entero);
     $clasePrecio = $lenPrecio <= 5 ? '' : ($lenPrecio <= 7 ? 'p-m' : ($lenPrecio <= 9 ? 'p-l' : 'p-xl'));
 
-    $telWa = $f->telefono_contacto ?: $rma['telefono_contacto'];
+    $telWa = $rma['telefono_whatsapp'];
     $whatsapp = 'https://wa.me/52' . $digitos($telWa);
     $maps = $esUrl($f->url_google_maps) ? $f->url_google_maps : null;
 

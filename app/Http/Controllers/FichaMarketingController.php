@@ -206,7 +206,6 @@ class FichaMarketingController extends Controller
             'url_google_maps' => 'nullable|url:http,https|max:500',
             'incluye_mantenimiento' => ['required', $siNo],
             'costo_mantenimiento' => ['nullable', 'string', 'max:60', 'not_regex:' . self::MARCA_MOLDE],
-            'telefono_contacto' => 'nullable|string|max:30',
             'url_video' => 'nullable|url:http,https|max:500',
             'url_fotos' => 'nullable|url:http,https|max:500',
             'url_descripcion' => 'nullable|url:http,https|max:500',
