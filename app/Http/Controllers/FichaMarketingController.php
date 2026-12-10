@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FichaMarketing;
+use App\Support\GestorFotos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -111,15 +112,7 @@ class FichaMarketingController extends Controller
 
         // Copiar archivos a la carpeta de la nueva ficha
         $disco = Storage::disk(FichaMarketing::DISCO);
-        $fotos = [];
-        foreach ($ficha->fotosOrdenadas() as $ruta) {
-            if ($disco->exists($ruta)) {
-                $destino = $copia->carpeta() . '/' . basename($ruta);
-                $disco->copy($ruta, $destino);
-                $fotos[] = $destino;
-            }
-        }
-        $copia->fotos = $fotos;
+        $copia->fotos = GestorFotos::copiar($ficha->fotosOrdenadas(), $copia->carpeta(), FichaMarketing::DISCO);
 
         if ($ficha->foto_mapa && $disco->exists($ficha->foto_mapa)) {
             $destino = $copia->carpeta() . '/mapa/' . basename($ficha->foto_mapa);
@@ -329,29 +322,7 @@ class FichaMarketingController extends Controller
         $disco = Storage::disk(FichaMarketing::DISCO);
         $actuales = $ficha->fotosOrdenadas();
 
-        // Orden enviado desde el formulario (solo rutas que ya pertenecen a esta ficha)
-        $orden = array_values(array_intersect($request->input('orden', []), $actuales));
-        // Las fotos que no vinieron en el orden se conservan al final
-        $orden = array_merge($orden, array_values(array_diff($actuales, $orden)));
-
-        $quitar = array_intersect($request->input('quitar', []), $actuales);
-        foreach ($quitar as $ruta) {
-            $disco->delete($ruta);
-        }
-        $fotos = array_values(array_diff($orden, $quitar));
-
-        foreach ($request->file('fotos_nuevas', []) as $archivo) {
-            if (count($fotos) >= self::MAX_FOTOS) {
-                break;
-            }
-            $fotos[] = $archivo->store($ficha->carpeta(), FichaMarketing::DISCO);
-        }
-
-        $portada = $request->input('portada');
-        if ($portada && ($pos = array_search($portada, $fotos, true)) !== false) {
-            array_splice($fotos, $pos, 1);
-            array_unshift($fotos, $portada);
-        }
+        $fotos = GestorFotos::aplicar($request, $actuales, $ficha->carpeta(), self::MAX_FOTOS, FichaMarketing::DISCO);
 
         $ficha->fotos = $fotos;
 

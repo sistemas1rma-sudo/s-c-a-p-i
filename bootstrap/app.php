@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Formulario público de las landing pages: se envía también desde landings exportadas
+        // a otros dominios (Hostinger), donde no existe token CSRF. Tiene throttle y campo trampa.
+        $middleware->validateCsrfTokens(except: ['api/landings/*/prospectos']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Si el envío completo excede post_max_size (p. ej. muchas fotos pesadas), regresar al formulario con un aviso claro
