@@ -57,13 +57,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ficha técnica {{ $f->nombre }} · RMA Inmobiliaria</title>
-<link rel="stylesheet" href="{{ asset('fonts/fichas/fonts.css') }}">
+<link rel="stylesheet" href="{{ asset('fonts/rma/rma-tipografia.css') }}">
 <style>
 @page{size:8.5in 11in;margin:0}
 :root{--y:#cdb303;--yd:#b39d02;--k:#232323;--line:#d6d6d6;--ink:#1d1d1d;--pad:.5in}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-family:Barlow,Arial,sans-serif;color:var(--ink);background:#f4f4f4;font-size:10.5pt;line-height:1.35}
+body{font-family:var(--rma-font-secundaria);color:var(--ink);background:#f4f4f4;font-size:10.5pt;line-height:1.35}
 .page{width:8.5in;height:11in;padding:.4in .55in .36in;display:flex;flex-direction:column;gap:.14in;overflow:hidden;background:#f4f4f4;break-after:page;page-break-after:always}
 .page:last-child{break-after:auto;page-break-after:auto}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -80,28 +80,28 @@ a{color:inherit;text-decoration:none}
 .brand .stripe2{position:absolute;right:-.4in;bottom:-.08in;width:1.9in;height:.15in;background:var(--y);transform:rotate(-20deg)}
 
 .title{flex:none;background:var(--k);display:grid;grid-template-columns:1fr 2.75in;border-radius:10px;overflow:hidden;box-shadow:0 3px 6px #0003}
-.title h1{background:var(--k);color:#fff;white-space:nowrap;font:800 23pt/1 Montserrat,Arial,sans-serif;display:flex;align-items:center;padding:0 .28in;letter-spacing:-.3px}
+.title h1{background:var(--k);color:#fff;white-space:nowrap;font:800 23pt/1 var(--rma-font-principal);display:flex;align-items:center;padding:0 .28in;letter-spacing:-.3px}
 .price{background:var(--y);text-align:center;padding:7px 8px 7px 26px;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
-.price b{display:block;font:700 13pt Montserrat,Arial,sans-serif}
-.price strong{display:block;font:800 19pt/1.15 Montserrat,Arial,sans-serif;white-space:nowrap}
+.price b{display:block;font:700 13pt var(--rma-font-principal)}
+.price strong{display:block;font:800 19pt/1.15 var(--rma-font-principal);white-space:nowrap}
 .price small{display:block;font-size:6.6pt;font-weight:600;white-space:nowrap;margin-top:2px}
-.note{flex:none;background:#e9e9e9;border:1px solid var(--line);border-radius:8px;font:600 9.5pt "Barlow Semi Condensed",Arial,sans-serif;display:flex;align-items:center;gap:9px;padding:8px 14px;text-transform:uppercase}
+.note{flex:none;background:#e9e9e9;border:1px solid var(--line);border-radius:8px;font:600 semi-condensed 9.5pt var(--rma-font-secundaria);display:flex;align-items:center;gap:9px;padding:8px 14px;text-transform:uppercase}
 
-.h2line{flex:none;display:flex;align-items:center;gap:16px;font:700 17pt Montserrat,Arial,sans-serif;letter-spacing:3px;justify-content:center;white-space:nowrap}
+.h2line{flex:none;display:flex;align-items:center;gap:16px;font:700 17pt var(--rma-font-principal);letter-spacing:3px;justify-content:center;white-space:nowrap}
 .h2line:before,.h2line:after{content:"";height:2.5px;width:1.1in;background:var(--y)}
 .gen{flex:none;display:grid;grid-template-columns:1fr 2.65in;gap:.18in}
 .kv{background:#e9e9e9;border:1px solid var(--line);border-radius:10px;padding:6px 14px}
-.kv div{display:grid;grid-template-columns:28px 1fr 1.1in;align-items:center;gap:10px;border-bottom:1px solid #d0d0d0;padding:4.6px 0;font:600 11.5pt "Barlow Semi Condensed",Arial,sans-serif;text-transform:uppercase}
+.kv div{display:grid;grid-template-columns:28px 1fr 1.1in;align-items:center;gap:10px;border-bottom:1px solid #d0d0d0;padding:4.6px 0;font:600 semi-condensed 11.5pt var(--rma-font-secundaria);text-transform:uppercase}
 .kv div:last-child{border:0}
 .kv div span:last-child{text-align:center;font-size:12.5pt}
 .kv svg{color:var(--yd);width:22px;height:22px}
 .map{display:flex;flex-direction:column;gap:10px}
 .map .m{display:block;flex:1 1 0;min-height:0;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:#f7f7f7}
 .map .m svg{width:100%;height:100%;display:block}
-.btn{background:var(--k);color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;white-space:nowrap;font:500 12pt Barlow,Arial,sans-serif}
+.btn{background:var(--k);color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;white-space:nowrap;font:500 12pt var(--rma-font-secundaria)}
 .btn svg{color:var(--y);width:20px;height:20px}
 
-.bandh{flex:none;position:relative;background:var(--k);color:#fff;border-radius:10px;text-align:center;font:700 17pt Montserrat,Arial,sans-serif;letter-spacing:3px;padding:8px;overflow:hidden;box-shadow:0 3px 6px #0003}
+.bandh{flex:none;position:relative;background:var(--k);color:#fff;border-radius:10px;text-align:center;font:700 17pt var(--rma-font-principal);letter-spacing:3px;padding:8px;overflow:hidden;box-shadow:0 3px 6px #0003}
 .bandh:before,.bandh:after{content:"";position:absolute;top:0;bottom:0;background:var(--y)}
 .bandh:before{right:.62in;width:.55in;clip-path:polygon(.22in 0,100% 0,calc(100% - .22in) 100%,0 100%)}
 .bandh:after{right:0;width:.62in;clip-path:polygon(.3in 0,100% 0,100% 100%,.08in 100%)}
@@ -112,22 +112,22 @@ a{color:inherit;text-decoration:none}
 
 /* Encabezados RMA | título */
 .rmah{position:relative;flex:none;height:.56in;background:var(--k);color:#fff;border-radius:10px;overflow:hidden;display:flex;align-items:center;box-shadow:0 3px 6px #0003}
-.rmah .y{position:absolute;inset:0 auto 0 0;width:28%;background:var(--y);clip-path:polygon(0 0,100% 0,80% 100%,0 100%);display:flex;align-items:center;padding-left:.32in;font:800 24pt Montserrat,Arial,sans-serif;color:#111;letter-spacing:1.5px}
-.rmah .t{margin-left:26%;flex:1;text-align:center;white-space:nowrap;font:700 19pt Montserrat,Arial,sans-serif;letter-spacing:3px;padding-right:.1in}
+.rmah .y{position:absolute;inset:0 auto 0 0;width:28%;background:var(--y);clip-path:polygon(0 0,100% 0,80% 100%,0 100%);display:flex;align-items:center;padding-left:.32in;font:400 27pt var(--rma-font-logo);color:#111;letter-spacing:1.5px}
+.rmah .t{margin-left:26%;flex:1;text-align:center;white-space:nowrap;font:700 19pt var(--rma-font-principal);letter-spacing:3px;padding-right:.1in}
 .rmah .t.s{font-size:17pt;letter-spacing:1.5px}
 
 /* Página 2 */
 .box{flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafafa;box-shadow:0 2px 5px #0002}
-.box>h3{background:var(--k);color:#fff;text-align:center;font:700 12.5pt Montserrat,Arial,sans-serif;letter-spacing:2px;padding:6.5px}
+.box>h3{background:var(--k);color:#fff;text-align:center;font:700 12.5pt var(--rma-font-principal);letter-spacing:2px;padding:6.5px}
 .box>h3.yl{background:var(--y);color:#111}
 .amen{display:grid;grid-template-columns:repeat(4,1fr);padding:9px 6px}
-.amen div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;font:600 11pt "Barlow Semi Condensed",Arial,sans-serif;text-transform:uppercase;border-right:1px solid var(--line);padding:4px 6px;min-height:.88in}
+.amen div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;font:600 semi-condensed 11pt var(--rma-font-secundaria);text-transform:uppercase;border-right:1px solid var(--line);padding:4px 6px;min-height:.88in}
 .amen div:last-child{border:0}
 .amen svg{width:40px;height:40px;stroke-width:1.5}
 table{width:100%;border-collapse:collapse}
 td,th{border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
-.t2 td{font:600 10.5pt "Barlow Semi Condensed",Arial,sans-serif;text-transform:uppercase;padding:5px 12px}
+.t2 td{font:600 semi-condensed 10.5pt var(--rma-font-secundaria);text-transform:uppercase;padding:5px 12px}
 .p2 .t2 td{padding:5.5px 12px}
 .p1{gap:.18in}.p2{gap:.15in}
 .p1 .kv div{padding:6px 0}
@@ -135,11 +135,11 @@ tr:last-child td{border-bottom:0}
 .t2 td:last-child{text-align:center;border-left:1px solid var(--line);width:38%}
 .t2.c td:last-child{width:24%}
 .t2 svg{width:20px;height:20px;display:block}
-.t2 th{background:var(--k);color:#fff;font:600 10.5pt "Barlow Semi Condensed",Arial,sans-serif;text-transform:uppercase;text-align:center;padding:6px 12px}
+.t2 th{background:var(--k);color:#fff;font:600 semi-condensed 10.5pt var(--rma-font-secundaria);text-transform:uppercase;text-align:center;padding:6px 12px}
 .t2 th+th{border-left:1px solid #555}
 
 /* Página 3 */
-.dist th{background:var(--k);color:#fff;font:700 10.5pt "Barlow Semi Condensed",Arial,sans-serif;text-transform:uppercase;padding:6px 12px;text-align:left;white-space:nowrap}
+.dist th{background:var(--k);color:#fff;font:700 semi-condensed 10.5pt var(--rma-font-secundaria);text-transform:uppercase;padding:6px 12px;text-align:left;white-space:nowrap}
 .dist.yl th{background:var(--y);color:#111}
 .dist td{font-size:10.5pt;padding:4px 12px;white-space:nowrap}
 .dist td+td,.dist th+th{border-left:1px solid var(--line);text-align:center;width:1.05in}
@@ -151,7 +151,7 @@ tr:last-child td{border-bottom:0}
 .contact .row{display:flex;align-items:center;gap:12px;font-size:14pt;font-weight:500;margin-top:5px}
 .contact .row svg{width:22px;height:22px;color:var(--yd)}
 .contact .row.mail{font-size:13pt}
-.terms{flex:none;text-align:center;font:600 9pt "Barlow Semi Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+.terms{flex:none;text-align:center;font:600 semi-condensed 9pt var(--rma-font-secundaria);text-transform:uppercase;letter-spacing:.3px}
 .terms a{display:block;font-size:10pt;margin-top:2px}
 
 .dl{display:none}
@@ -161,7 +161,7 @@ body{background:#e6e6e6}
 .page{width:100%;max-width:8.5in;height:auto;overflow:visible;border-radius:6px;box-shadow:0 4px 18px #0002;padding:clamp(16px,5vw,.45in)}
 .foot,.contact{margin-top:6px}
 .dl{display:flex;justify-content:center;width:100%;max-width:8.5in}
-.dl a{display:inline-flex;align-items:center;gap:10px;background:var(--k);color:#fff;font:600 12pt Montserrat,Arial,sans-serif;padding:12px 22px;border-radius:10px;box-shadow:0 3px 8px #0003}
+.dl a{display:inline-flex;align-items:center;gap:10px;background:var(--k);color:#fff;font:600 12pt var(--rma-font-principal);padding:12px 22px;border-radius:10px;box-shadow:0 3px 8px #0003}
 .dl a:hover{background:#000}
 .dl a svg{color:var(--y);width:20px;height:20px}
 a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
@@ -226,7 +226,7 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 .amen{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));row-gap:10px}
 .amen div{border-right:1px solid var(--line)}
 .amen.cols-1 div,.amen.cols-2 div:nth-child(2n),.amen.cols-3 div:nth-child(3n),.amen.cols-4 div:nth-child(4n),.amen div:last-child{border-right:0}
-.empty-box{padding:14px;text-align:center;font:600 10.5pt "Barlow Semi Condensed",Arial,sans-serif;text-transform:uppercase;color:#555}
+.empty-box{padding:14px;text-align:center;font:600 semi-condensed 10.5pt var(--rma-font-secundaria);text-transform:uppercase;color:#555}
 .dl{gap:10px;flex-wrap:wrap}
 .dl button{font:inherit;border:0;cursor:pointer}
 .dl .light{background:#fff;color:var(--k)}

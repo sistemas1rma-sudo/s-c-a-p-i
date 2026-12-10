@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <title>Documentos RMA Inmobiliaria</title>
     <style>
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #1f2937; line-height: 1.35; margin: 0; padding: 0; }
+        @include('layouts._tipografia_pdf')
+        h1, h3, table.ficha th, .label { font-family: 'Poppins', 'Open Sans', sans-serif; }
+        body { font-family: 'Open Sans', Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #1f2937; line-height: 1.35; margin: 0; padding: 0; }
         .header { background-color: #6F1D1B; color: #ffffff; padding: 12px 16px; margin-bottom: 12px; }
         .header h1 { margin: 0; font-size: 13pt; letter-spacing: 0.5px; }
         .header p { margin: 2px 0 0; font-size: 8pt; color: #f3e8e8; }

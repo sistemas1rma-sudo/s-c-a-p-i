@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <style>
-        body { font-family: DejaVu Sans, sans-serif; color: #1C2020; font-size: 9.5px; line-height: 1.4; margin: 24px; }
+        @include('layouts._tipografia_pdf')
+        h1, h2, .precio-banner, table.specs th, table.distancias th { font-family: 'Poppins', 'Open Sans', sans-serif; }
+        body { font-family: 'Open Sans', DejaVu Sans, sans-serif; color: #1C2020; font-size: 9.5px; line-height: 1.4; margin: 24px; }
         .top-bar { background-color: #1C2020; color: #FFFFFF; padding: 14px 18px; border-bottom: 4px solid #CCB203; }
         .top-bar h1 { margin: 0; font-size: 15px; color: #CCB203; }
         .top-bar p { margin: 3px 0 0; font-size: 8.5px; color: #DEE0E1; }
@@ -25,7 +27,7 @@
 </head>
 <body>
     <div class="top-bar">
-        <h1>RMA INMOBILIARIA — FICHA TÉCNICA</h1>
+        <h1><span class="rma-logo">RMA INMOBILIARIA</span> — FICHA TÉCNICA</h1>
         <p>Prol. Constituyentes Ote. 101, Fracc. Zen, Mirador, 76246 Santiago de Querétaro, Qro. | Tel: 442-278-3328</p>
     </div>
 

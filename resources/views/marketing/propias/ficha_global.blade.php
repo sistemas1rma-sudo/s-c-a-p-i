@@ -60,19 +60,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ficha global {{ $f->nombre }} · RMA Inmobiliaria</title>
-<link rel="stylesheet" href="{{ asset('fonts/fichas/fonts.css') }}">
+<link rel="stylesheet" href="{{ asset('fonts/rma/rma-tipografia.css') }}">
 <style>
 @page{size:8.5in 11.333in;margin:0}
 :root{--y:#f2cf1d;--y2:#d8ab08;--k:#0b0b0b;--gold:linear-gradient(180deg,#fbe14a 0%,#f0c40f 55%,#d9a906 100%)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{background:#2b2b2b;font-family:Montserrat,Arial,sans-serif;color:#fff}
+body{background:#2b2b2b;font-family:var(--rma-font-principal);color:#fff}
 a{color:inherit;text-decoration:none}
 svg.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
 .doc{padding:24px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:18px;overflow-x:auto}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.toolbar a{display:inline-flex;align-items:center;gap:8px;background:#111;color:#fff;font:600 12pt Montserrat,Arial,sans-serif;padding:11px 20px;border-radius:10px;border:1px solid #444}
+.toolbar a{display:inline-flex;align-items:center;gap:8px;background:#111;color:#fff;font:600 12pt var(--rma-font-principal);padding:11px 20px;border-radius:10px;border:1px solid #444}
 .toolbar a.prim{background:var(--y);color:#111;border-color:var(--y)}
 
 .ficha{position:relative;flex:none;width:8.5in;height:11.333in;overflow:hidden;background:radial-gradient(120% 80% at 70% 35%,#1d1d1d 0%,#0b0b0b 60%,#050505 100%);box-shadow:0 6px 24px #0008}
@@ -82,16 +82,16 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke
 
 /* Logo */
 .logo{position:absolute;left:0;right:0;top:.12in;text-align:center;line-height:1}
-.logo b{display:block;font:700 54pt/1 Cinzel,Georgia,serif;letter-spacing:.06em;position:relative}
-.logo b sup{font:600 13pt Montserrat,Arial,sans-serif;position:absolute;margin-left:2px;top:4px}
-.logo small{display:block;margin-top:5px;font:500 13pt Montserrat,Arial,sans-serif;letter-spacing:.32em;padding-left:.32em}
+.logo b{display:block;font:400 62pt/1 var(--rma-font-logo);letter-spacing:.03em;position:relative}
+.logo b sup{font:600 13pt var(--rma-font-principal);position:absolute;margin-left:2px;top:4px}
+.logo small{display:block;margin-top:2px;font:400 15pt var(--rma-font-logo);letter-spacing:.22em;padding-left:.22em}
 .logo svg{display:block;margin:6px auto 0;width:2.25in;height:.14in}
 
 /* Portada */
 .cover{position:absolute;left:0;top:1.38in;width:4.31in;height:5.22in;border:4px solid var(--y);border-left:0;border-radius:0 .3in .3in 0;overflow:hidden;background:#222}
 .cover img,.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.vacio{width:100%;height:100%;display:grid;place-items:center;color:#888;font:600 11pt Montserrat,Arial,sans-serif;background:#1f1f1f;text-align:center;padding:10px}
-.insignia{position:absolute;left:.3in;bottom:.16in;max-width:3.15in;display:flex;align-items:center;gap:10px;background:var(--gold);color:#111;border-radius:.35in;padding:.08in .26in .08in .12in;font:italic 900 14.5pt/1.05 Montserrat,Arial,sans-serif;text-transform:uppercase;box-shadow:0 3px 10px #0007}
+.vacio{width:100%;height:100%;display:grid;place-items:center;color:#888;font:600 11pt var(--rma-font-principal);background:#1f1f1f;text-align:center;padding:10px}
+.insignia{position:absolute;left:.3in;bottom:.16in;max-width:3.15in;display:flex;align-items:center;gap:10px;background:var(--gold);color:#111;border-radius:.35in;padding:.08in .26in .08in .12in;font:italic 900 14.5pt/1.05 var(--rma-font-principal);text-transform:uppercase;box-shadow:0 3px 10px #0007}
 .insignia svg{flex:none;width:.48in;height:.48in;stroke-width:2}
 .insignia span{overflow-wrap:break-word}
 
@@ -99,13 +99,13 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke
 .der{position:absolute;left:4.62in;right:.3in;top:1.42in;display:flex;flex-direction:column;align-items:center}
 .op{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--gold);color:#111;border-radius:.24in;height:.76in;box-shadow:0 3px 10px #0007}
 .op svg{width:.5in;height:.5in;stroke-width:1.9}
-.op span{font:italic 800 26pt Montserrat,Arial,sans-serif}
-.op strong{font:italic 900 32pt Montserrat,Arial,sans-serif;letter-spacing:.01em}
-.precio{margin-top:.1in;font:800 56pt/1.05 Montserrat,Arial,sans-serif;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 3px 8px #0009}
+.op span{font:italic 800 26pt var(--rma-font-principal)}
+.op strong{font:italic 900 32pt var(--rma-font-principal);letter-spacing:.01em}
+.precio{margin-top:.1in;font:800 56pt/1.05 var(--rma-font-principal);letter-spacing:-.02em;white-space:nowrap;text-shadow:0 3px 8px #0009}
 .precio small{font-size:.62em;letter-spacing:0}
 .precio.p-m{font-size:48pt}.precio.p-l{font-size:40pt}.precio.p-xl{font-size:32pt}
 .subraya{width:92%;height:7px;border-radius:50%;background:var(--gold);margin-top:.06in}
-.carac{width:100%;margin-top:.2in;display:flex;align-items:center;gap:12px;font:700 12.5pt Montserrat,Arial,sans-serif;letter-spacing:.28em;white-space:nowrap}
+.carac{width:100%;margin-top:.2in;display:flex;align-items:center;gap:12px;font:700 12.5pt var(--rma-font-principal);letter-spacing:.28em;white-space:nowrap}
 .carac:before,.carac:after{content:"";flex:1;height:2px;background:var(--y)}
 .tiles{width:100%;margin-top:.12in}
 .fila{display:flex;justify-content:center}
@@ -113,20 +113,20 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke
 .tile{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:.05in .06in;min-height:1.05in}
 .tile+.tile{border-left:2px solid var(--y)}
 .tile svg{width:.74in;height:.6in;margin-bottom:6px}
-.tile b{font:800 17pt/1 Montserrat,Arial,sans-serif}
-.tile span{font:600 12pt/1.15 Montserrat,Arial,sans-serif;overflow-wrap:break-word}
+.tile b{font:800 17pt/1 var(--rma-font-principal)}
+.tile span{font:600 12pt/1.15 var(--rma-font-principal);overflow-wrap:break-word}
 
 /* Fotos inferiores */
 .ph{position:absolute;top:6.79in;width:3.98in;height:2.23in;border:4px solid var(--y);border-radius:.22in;overflow:hidden;background:#222}
 .ph.uno{left:.2in}.ph.dos{right:.2in}
-.boton{position:absolute;top:9.2in;width:2.62in;height:.56in;display:flex;align-items:center;justify-content:center;gap:16px;border:3px solid var(--y);border-radius:.3in;background:#0b0b0b;font:italic 800 15pt/1 Montserrat,Arial,sans-serif;text-transform:uppercase;text-align:center}
+.boton{position:absolute;top:9.2in;width:2.62in;height:.56in;display:flex;align-items:center;justify-content:center;gap:16px;border:3px solid var(--y);border-radius:.3in;background:#0b0b0b;font:italic 800 15pt/1 var(--rma-font-principal);text-transform:uppercase;text-align:center}
 .boton.uno{left:1.16in}.boton.dos{left:4.73in}
 .boton svg{width:.4in;height:.4in;flex:none;stroke-width:1.7}
 .boton.inactivo{opacity:.55}
 
 /* Contacto */
 .contacto{position:absolute;left:50%;transform:translateX(-50%);top:10.12in;height:.6in;display:flex;align-items:center;gap:14px;background:var(--gold);color:#111;border-radius:.3in;padding:0 .3in;box-shadow:0 3px 10px #0007}
-.contacto .cta{font:italic 900 17pt Montserrat,Arial,sans-serif;white-space:nowrap}
+.contacto .cta{font:italic 900 17pt var(--rma-font-principal);white-space:nowrap}
 .contacto .sep{width:2px;height:.36in;background:#111}
 .contacto .redes{display:flex;gap:12px}
 .contacto .redes a{display:block;width:.36in;height:.36in}

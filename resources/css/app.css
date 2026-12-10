@@ -4,6 +4,8 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Manual de identidad RMA: Open Sans (secundaria) para textos, Poppins (principal) para títulos */
+    --font-sans: 'Open Sans', Arial, ui-sans-serif, system-ui, sans-serif;
+    --font-principal: 'Poppins', 'Open Sans', Arial, sans-serif;
+    --font-logo: 'Times New Roman', 'Tinos', Times, serif;
 }
