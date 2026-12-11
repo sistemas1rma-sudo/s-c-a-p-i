@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tablero Principal — SCAPI')
+@section('title', 'Tablero Principal — RMA360°')
 @section('header_title', 'Resumen Operativo — ' . ucfirst($user->rol))
 
 @section('content')

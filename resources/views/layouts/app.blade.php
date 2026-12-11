@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'SCAPI — RMA Inmobiliaria')</title>
+    <title>@yield('title', 'RMA360° — RMA Inmobiliaria')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     @include('layouts._tipografia')
 </head>
@@ -12,7 +12,7 @@
     <aside class="w-64 bg-[#1C2020] text-white flex flex-col shrink-0 shadow-xl">
         <div class="p-5 border-b border-[#3D3839]">
             <span class="rma-logo text-[13px] tracking-[0.18em] text-[#CCB203]">RMA INMOBILIARIA</span>
-            <h1 class="text-xl font-bold tracking-tight mt-0.5 text-white">SCAPI <span class="text-xs font-normal text-[#B8AD62]">v2.0</span></h1>
+            <h1 class="text-xl font-bold tracking-tight mt-0.5 text-white">RMA360° <span class="text-xs font-normal text-[#B8AD62]">v2.0</span></h1>
         </div>
 
         <nav class="flex-1 p-4 space-y-1 text-sm">
@@ -52,10 +52,10 @@
                     <span>🏘️</span> Cartera de Inmuebles
                 </a>
                 <a href="{{ route('marketing.flyers.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('marketing.flyers.*') ? 'bg-[#3D3839] text-white font-semibold border-l-4 border-[#CCB203]' : 'text-stone-300 hover:bg-[#3D3839]/60' }} transition">
-                    <span>🖼️</span> Creador de Flyers
+                    <span>🖼️</span> RMA FlyerExpress
                 </a>
                 <a href="{{ route('marketing.landings.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ (request()->routeIs('marketing.landings.*') && ! request()->routeIs('marketing.landings.prospectos*')) ? 'bg-[#3D3839] text-white font-semibold border-l-4 border-[#CCB203]' : 'text-stone-300 hover:bg-[#3D3839]/60' }} transition">
-                    <span>🌐</span> Landing Pages
+                    <span>🌐</span> RMA Landing Studio
                 </a>
                 <a href="{{ route('marketing.landings.prospectos') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {{ request()->routeIs('marketing.landings.prospectos*') ? 'bg-[#3D3839] text-white font-semibold border-l-4 border-[#CCB203]' : 'text-stone-300 hover:bg-[#3D3839]/60' }} transition">
                     <span>📇</span> Prospectos de Landings

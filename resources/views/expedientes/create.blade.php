@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Nueva Ficha Interna — SCAPI')
+@section('title', 'Nueva Ficha Interna — RMA360°')
 @section('header_title', 'Nueva Ficha Interna y Expediente')
 
 @section('content')

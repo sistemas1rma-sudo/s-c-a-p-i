@@ -154,7 +154,7 @@ class AdminContratoController extends Controller
 
         $fileName = 'Carta_Autorizacion_' . $this->folioArchivo($expediente) . '.docx';
         // Archivo temporal con nombre único para evitar colisiones entre descargas simultáneas
-        $tempPath = tempnam(sys_get_temp_dir(), 'scapi_docx_');
+        $tempPath = tempnam(sys_get_temp_dir(), 'rma360_docx_');
         $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
         $objWriter->save($tempPath);
 

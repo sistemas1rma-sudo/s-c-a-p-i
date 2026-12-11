@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Prospectos de landings — Marketing RMA')
+@section('title', 'Prospectos de landings — RMA Landing Studio')
 @section('header_title', 'Prospectos de landing pages')
 
 @section('content')

@@ -144,7 +144,7 @@ class LandingController extends Controller
 
     /**
      * Descarga la landing como ZIP para subirla a Hostinger u otro hosting.
-     * El formulario envía los prospectos a este SCAPI, así que la landing queda publicada.
+     * El formulario envía los prospectos a RMA360°, así que la landing queda publicada.
      */
     public function exportar(Landing $landing)
     {
@@ -178,7 +178,7 @@ class LandingController extends Controller
                 $docs[$campo] = './assets/' . $nombre;
             }
         }
-        $archivos['assets/logo-rma.png'] = public_path('img/logo-rma-blanco.png');
+        $archivos['assets/logo-rma.png'] = public_path(config('rma.logo_serif'));
         foreach (glob(public_path('fonts/rma/web/*.woff2')) as $fuente) {
             $archivos['assets/fonts/web/' . basename($fuente)] = $fuente;
         }
@@ -204,9 +204,9 @@ class LandingController extends Controller
             '',
             '1. Sube y descomprime todos los archivos en la carpeta web de Hostinger (public_html o una subcarpeta).',
             '2. Abre index.html mediante HTTPS y prueba el formulario.',
-            '3. Los prospectos se guardan en SCAPI (' . url('/') . '), en Marketing > Prospectos de landings.',
-            '   La landing debe seguir PUBLICADA en SCAPI para que el formulario funcione.',
-            '4. Si cambias la landing en SCAPI, vuelve a descargar el ZIP y reemplaza los archivos.',
+            '3. Los prospectos se guardan en RMA360° (' . url('/') . '), en Marketing > Prospectos de landings.',
+            '   La landing debe seguir PUBLICADA en RMA360° para que el formulario funcione.',
+            '4. Si cambias la landing en RMA360°, vuelve a descargar el ZIP y reemplaza los archivos.',
             '',
             'YouTube, Google Maps y el píxel de Meta requieren conexión a internet.',
         ]));
@@ -276,7 +276,7 @@ class LandingController extends Controller
             'fotos' => $recursos['fotos'] ?? array_map(fn ($r) => $landing->urlArchivo($r), $landing->fotosOrdenadas()),
             'pdfTecnica' => array_key_exists('pdf_tecnica', $recursos) ? $recursos['pdf_tecnica'] : $landing->urlArchivo($landing->pdf_tecnica),
             'pdfGlobal' => array_key_exists('pdf_global', $recursos) ? $recursos['pdf_global'] : $landing->urlArchivo($landing->pdf_global),
-            'logo' => $recursos['logo'] ?? asset('img/logo-rma-blanco.png'),
+            'logo' => $recursos['logo'] ?? asset(config('rma.logo_serif')),
             'fuentes' => $recursos['fuentes'] ?? asset('fonts/rma/rma-tipografia.css'),
             'apiProspectos' => route('landings.prospecto', $landing->slug),
         ];

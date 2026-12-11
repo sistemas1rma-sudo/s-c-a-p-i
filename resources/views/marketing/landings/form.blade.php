@@ -14,7 +14,7 @@
     $amenidades = count($amenidades) ? $amenidades : [''];
 @endphp
 
-@section('title', ($esNueva ? 'Nueva landing' : 'Landing — ' . $landing->nombre) . ' · Marketing RMA')
+@section('title', ($esNueva ? 'Nueva landing' : 'Landing — ' . $landing->nombre) . ' · RMA Landing Studio')
 @section('header_title', $esNueva ? 'Nueva landing page' : 'Landing · ' . $landing->nombre)
 
 @section('content')
@@ -27,7 +27,7 @@
                     @if($landing->publicada)
                         <a href="{{ $landing->urlPublica() }}" target="_blank" class="bg-[#CCB203] hover:bg-[#B8AD62] text-[#1C2020] font-bold text-xs px-4 py-2 rounded-lg shadow">🌐 Ver publicada</a>
                     @endif
-                    <a href="{{ route('marketing.landings.exportar', $landing) }}" onclick="return confirm('El ZIP incluye la landing lista para Hostinger. Para que su formulario funcione, la landing quedará PUBLICADA en SCAPI. ¿Continuar?')" class="bg-[#1C2020] hover:bg-[#3D3839] text-[#CCB203] font-bold text-xs px-4 py-2 rounded-lg shadow">⬇️ Descargar ZIP (Hostinger)</a>
+                    <a href="{{ route('marketing.landings.exportar', $landing) }}" onclick="return confirm('El ZIP incluye la landing lista para Hostinger. Para que su formulario funcione, la landing quedará PUBLICADA en RMA360°. ¿Continuar?')" class="bg-[#1C2020] hover:bg-[#3D3839] text-[#CCB203] font-bold text-xs px-4 py-2 rounded-lg shadow">⬇️ Descargar ZIP (Hostinger)</a>
                     <form method="POST" action="{{ route('marketing.landings.duplicar', $landing) }}">
                         @csrf
                         <button class="bg-white border border-stone-300 hover:bg-stone-100 font-bold text-xs px-4 py-2 rounded-lg shadow">⧉ Duplicar</button>

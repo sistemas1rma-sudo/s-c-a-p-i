@@ -17,6 +17,13 @@ return [
     'email_marketing' => 'mkt@rmainmobiliaria.com.mx',
     'youtube_url' => 'https://www.youtube.com/@rmainmobiliaria',
     'sitio_url' => 'https://www.rmainmobiliaria.com.mx/',
+    // Botones de la landing (sección inferior)
+    'catalogo_url' => 'https://rmainmobiliaria.com.mx/',
+    'simulador_url' => 'https://propiedades.rmainmobiliaria.com.mx/Simulador/',
+
+    // Logotipo serif (blanco, fondo transparente) para flyers y landings
+    'logo_serif' => 'img/rma-serif-blanco.png',
+
     'terminos_url' => 'https://www.rmainmobiliaria.com.mx/terms-and-conditions/',
 
     // Categorías sugeridas para "Beneficios de la ubicación"
