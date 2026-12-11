@@ -184,7 +184,7 @@ class LandingTest extends TestCase
         $landing = Landing::firstOrFail();
         auth()->logout();
 
-        $mensaje = 'Hola, me interesa esta propiedad: Zibatá · Iolita II. Renta: $17,500 MXN. Referencia: zibata-iolita. Me gustaría recibir más información.';
+        $mensaje = 'Hola, me interesa esta propiedad: Zibatá · Iolita II. Renta: $17,500 MXN.';
         $html = $this->get('/p/zibata-iolita')->assertOk()
             // Sin formulario de prospectos
             ->assertDontSee('id="lead"', false)
@@ -198,8 +198,9 @@ class LandingTest extends TestCase
             ->assertSee(json_encode('https://rmainmobiliaria.com.mx/'), false)
             ->assertSee(json_encode('https://propiedades.rmainmobiliaria.com.mx/Simulador/'), false)
             // Formulario oculto de IncrementaCRM
-            ->assertSee('action="https://incrementacrm.com/api/widget/web-form/d5ffabbf01234f67d1adb49be46204ea33ef3ddf"', false)
-            ->assertSee('name="data[Client][cual_es_la_propiedad_que_te_intereso_mas]"', false)
+            ->assertSee('action="https://incrementacrm.com/api/widget/web-form/f621605f0e76d5de2428186084dc3c699b6dde5a"', false)
+            ->assertSee('name="data[Client][campana_fb]"', false)
+            ->assertDontSee('Me gustaría recibir más información')
             ->getContent();
         $this->assertLessThan(strpos($html, 'class="btn-wa'), strpos($html, 'Explora la propiedad'));
 

@@ -14,13 +14,15 @@
     $waEnlace = fn (string $mensaje) => 'https://wa.me/' . $waNumero . '?text=' . rawurlencode($mensaje);
     $acciones = [
         'propiedad' => [
-            'mensaje' => "Hola, me interesa esta propiedad: {$l->nombre}. {$operacion}: {$precioTexto}. Referencia: {$l->slug}. Me gustaría recibir más información.",
+            'mensaje' => "Hola, me interesa esta propiedad: {$l->nombre}. {$operacion}: {$precioTexto}.",
             'interes' => "{$l->nombre} | {$operacion} | {$precioTexto}",
+            'etiqueta' => $l->nombre,
             'origen' => 'clic WhatsApp',
         ],
         'catalogo' => [
             'mensaje' => $rma['mensajes_whatsapp']['catalogo'],
             'interes' => 'Catálogo de propiedades',
+            'etiqueta' => 'Catálogo',
             'origen' => 'clic Catálogo',
             'destino' => $rma['catalogo_url'],
             'nombre' => 'catálogo',
@@ -28,6 +30,7 @@
         'simulador' => [
             'mensaje' => $rma['mensajes_whatsapp']['simulador'],
             'interes' => 'Simulador de crédito hipotecario',
+            'etiqueta' => 'Simulador',
             'origen' => 'clic Simulador',
             'destino' => $rma['simulador_url'],
             'nombre' => 'simulador',
@@ -216,10 +219,10 @@ header .rma-brand{display:block;width:auto;height:88px;max-width:78vw;object-fit
 <iframe name="rmaCrmFrame" title="Envío CRM" hidden></iframe>
 <form action="{{ $crmUrl }}" method="post" id="ClientWebFormForm" accept-charset="utf-8" target="rmaCrmFrame" hidden>
 <input type="hidden" name="_method" value="POST">
-<input type="hidden" name="data[Client][first_name]" value="">
-<input type="hidden" name="data[Client][last_name]" value="">
-<input type="hidden" name="data[Client][cellphone]" value="">
-<input type="hidden" name="data[Client][cual_es_la_propiedad_que_te_intereso_mas]" id="ClientCualEsLaPropiedadQueTeInteresoMas_" value="">
+<input type="hidden" name="data[Client][first_name]" id="ClientFirstName" value="">
+<input type="hidden" name="data[Client][last_name]" id="ClientLastName" value="">
+<input type="hidden" name="data[Client][cellphone]" id="ClientCellphone" value="">
+<input type="hidden" name="data[Client][{{ $rma['incrementa_campo'] ?? 'campana_fb' }}]" id="ClientDetalleClic" value="">
 </form>
 @endif
 
@@ -271,7 +274,7 @@ document.addEventListener('keydown', e => { if ($('light').open && ['ArrowLeft',
 
 // WhatsApp + IncrementaCRM: cada clic abre WhatsApp y registra el interés en el CRM.
 // Catálogo y Simulador: primero se inicia la conversación y después se abre su página.
-const crmForm = $('ClientWebFormForm'), crmCampo = $('ClientCualEsLaPropiedadQueTeInteresoMas_');
+const crmForm = $('ClientWebFormForm'), crmCampo = $('ClientDetalleClic');
 const avisoWa = $('wa-aviso'); let avisoTimer, ultimoClic = {}, redirigiendo = false;
 function aviso(texto, ms = 4500) {
   avisoWa.textContent = texto; avisoWa.classList.add('visible');
@@ -281,8 +284,11 @@ function registrarCRM(acc) {
   if (VISTA_PREVIA || !crmForm) return false;
   const url = new URL(location.href), utm = url.searchParams.get('utm_campaign');
   const pagina = url.protocol === 'file:' ? url.href : url.origin + url.pathname;
-  crmCampo.value = [acc.interes, 'Ref: ' + P.slug, 'Landing: ' + P.name, 'URL: ' + pagina, 'Origen: ' + acc.origen, utm ? 'Campaña: ' + utm : '']
-    .filter(Boolean).join(' | ');
+  // El usuario no llena nada: nombre/apellido identifican el origen y campana_fb lleva el detalle
+  $('ClientFirstName').value = 'Lead WhatsApp';
+  $('ClientLastName').value = acc.etiqueta;
+  crmCampo.value = [acc.interes, utm ? 'Campaña: ' + utm : '', 'Origen: ' + acc.origen, 'Landing: ' + P.name, 'URL: ' + pagina]
+    .filter(Boolean).join(' | ').slice(0, 250);
   try { crmForm.submit(); return true; } catch (err) { return false; }
 }
 document.querySelectorAll('.rma-wa').forEach(a => a.addEventListener('click', () => {
