@@ -19,7 +19,9 @@ return [
     'sitio_url' => 'https://www.rmainmobiliaria.com.mx/',
     // IncrementaCRM: formulario web que registra cada clic de WhatsApp de las landings.
     // Déjalo vacío en .env (INCREMENTA_CRM_FORM_URL=) para desactivar el registro.
-    'incrementa_form_url' => env('INCREMENTA_CRM_FORM_URL', 'https://incrementacrm.com/api/widget/web-form/d5ffabbf01234f67d1adb49be46204ea33ef3ddf'),
+    // Campo del formulario de IncrementaCRM que recibe el detalle del clic (data[Client][campana_fb])
+    'incrementa_campo' => 'campana_fb',
+    'incrementa_form_url' => env('INCREMENTA_CRM_FORM_URL', 'https://incrementacrm.com/api/widget/web-form/f621605f0e76d5de2428186084dc3c699b6dde5a'),
 
     // Mensajes fijos de WhatsApp de los botones Catálogo y Simulador de las landings
     'mensajes_whatsapp' => [
