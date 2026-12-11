@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Creador de flyers — Marketing RMA')
-@section('header_title', 'Creador de flyers')
+@section('title', 'RMA FlyerExpress — RMA360°')
+@section('header_title', 'RMA FlyerExpress')
 
 @php
     $input = 'mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white';
@@ -92,7 +92,7 @@
         const PRINCIPAL = 'Poppins', SECUNDARIA = 'Open Sans';
         const FOTOS_FICHA = @json($d['fotos'] ?? []);
         const imgs = [], logo = new Image();
-        logo.src = @json(asset('img/logo-rma-blanco.png'));
+        logo.src = @json(asset(config('rma.logo_serif')));
         logo.onload = () => draw();
 
         // Tipografías del manual cargadas antes de dibujar (el canvas no espera a las fuentes)
@@ -178,7 +178,11 @@
 
             // Logotipo RMA sobre trapecio negro con filo dorado
             poly([[0, 0], [455, 0], [385, 178], [0, 178]], gold); poly([[0, 0], [445, 0], [377, 172], [0, 172]], '#000');
-            if (logo.complete && logo.naturalWidth) { const h = 150, w = h * logo.width / logo.height; g.drawImage(logo, 190 - w / 2, 11, w, h); }
+            if (logo.complete && logo.naturalWidth) {
+                // Logotipo serif horizontal: se ajusta al área del trapecio y se centra en ella
+                const s = Math.min(300 / logo.width, 112 / logo.height), w = logo.width * s, h = logo.height * s;
+                g.drawImage(logo, 196 - w / 2, 84 - h / 2, w, h);
+            }
 
             const tipo = ($('tipo').value.trim() || 'Inmueble').toUpperCase();
             txt(tipo + ' EN', 1040, 62, 53, 580, '#fff', 700, 'right');

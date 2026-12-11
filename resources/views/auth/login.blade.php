@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión — SCAPI | RMA Inmobiliaria</title>
+    <title>Iniciar Sesión — RMA360° | RMA Inmobiliaria</title>
     <script src="https://cdn.tailwindcss.com"></script>
     @include('layouts._tipografia')
 </head>
@@ -11,7 +11,7 @@
     <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-stone-200">
         <div class="bg-[#4A4A4A] p-6 text-center border-b-4 border-[#CACB02]">
             <p class="rma-logo text-sm tracking-[0.2em] text-[#CACB02]">RMA INMOBILIARIA</p>
-            <h1 class="text-2xl font-bold text-white mt-1">SCAPI</h1>
+            <h1 class="text-2xl font-bold text-white mt-1">RMA360°</h1>
             <p class="text-xs text-stone-300 mt-1">Sistema Central de Administración de Procesos Internos</p>
         </div>
 

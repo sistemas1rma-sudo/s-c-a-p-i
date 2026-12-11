@@ -48,10 +48,20 @@ header .rma-brand{display:block;width:215px;max-width:70vw;height:auto;margin:0 
 .feature strong{font-size:clamp(14px,1.7vw,20px);line-height:1.13;letter-spacing:-.35px}
 .feature span{font-size:11px;line-height:1.2}
 @media(max-width:740px){header{padding:10px 10px 7px}header .rma-brand{width:185px}.features{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:15px auto 20px}.feature{padding:9px 5px}.feature .feature-icon{width:33px;height:33px}.feature strong{font-size:17px}}
-/* SCAPI: tipografías del Manual de identidad (Poppins principal, Open Sans secundaria) */
+/* RMA360°: tipografías del Manual de identidad (Poppins principal, Open Sans secundaria) */
 h1,h2,.price,.hero-price,.btn,.hero-cta,.eyebrow,.feature strong,.doc,.floating,.gallery-heading span,.count{font-family:var(--rma-font-principal)}
-header .rma-brand{display:block;width:auto;height:128px;max-width:70vw;object-fit:contain;margin:0 auto}
-@media(max-width:740px){header .rma-brand{height:92px}}
+header{padding:26px 12px 22px}
+header .rma-brand{display:block;width:auto;height:88px;max-width:78vw;object-fit:contain;margin:0 auto}
+@media(max-width:740px){header{padding:18px 10px 14px}header .rma-brand{height:58px}}
+/* Botones Catálogo / Simulador (antes del pie) */
+.enlaces-rma{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:36px auto 0;padding:26px 0 8px;border-top:1px solid #292929;max-width:760px}
+.enlaces-rma a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:210px;min-height:52px;padding:13px 26px;border-radius:30px;font:700 15px var(--rma-font-principal);letter-spacing:.2px;transition:background .2s,color .2s,border-color .2s}
+.enlaces-rma a svg{width:20px;height:20px;flex:none}
+.enlaces-rma .catalogo{background:transparent;color:#fafafa;border:1.5px solid var(--accent)}
+.enlaces-rma .catalogo:hover{background:var(--accent);color:#111}
+.enlaces-rma .simulador{background:#fafafa;color:#111;border:1.5px solid #fafafa}
+.enlaces-rma .simulador:hover{background:transparent;color:#fafafa}
+@media(max-width:740px){.enlaces-rma{flex-direction:column;align-items:stretch;padding:22px 6px 4px}.enlaces-rma a{min-width:0;width:100%}}
 .aviso-preview{position:sticky;top:0;z-index:30;background:#cdb303;color:#111;text-align:center;font:600 13px var(--rma-font-principal);padding:8px 12px}
 .cookies{position:fixed;bottom:22px;left:15px;max-width:calc(100% - 110px);z-index:20;padding:12px 14px;background:#fff;color:#111;border:0;border-radius:8px;font:600 13px var(--rma-font-principal);box-shadow:0 5px 20px #0006}
 
@@ -143,6 +153,11 @@ header .rma-brand{display:block;width:auto;height:128px;max-width:70vw;object-fi
     <a class="btn" href="#registro">Quiero conocer la propiedad</a>
   </section>
   @endif
+
+  <nav class="enlaces-rma" aria-label="Más de RMA Inmobiliaria">
+    <a class="catalogo" href="{{ $rma['catalogo_url'] }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Catálogo</a>
+    <a class="simulador" href="{{ $rma['simulador_url'] }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>Simulador</a>
+  </nav>
 </main>
 
 <footer>
@@ -214,7 +229,7 @@ $('close').onclick = () => $('light').close();
 $('light').addEventListener('close', start);
 document.addEventListener('keydown', e => { if ($('light').open && ['ArrowLeft', 'ArrowRight'].includes(e.key)) { li += e.key === 'ArrowLeft' ? -1 : 1; showLight(); } });
 
-// Formulario de prospectos → SCAPI (también desde la landing exportada a Hostinger)
+// Formulario de prospectos → RMA360° (también desde la landing exportada a Hostinger)
 const form = $('lead'), btn = form.querySelector('button[type=submit]'), estado = $('form-status');
 form.addEventListener('submit', async e => {
   e.preventDefault();

@@ -209,7 +209,7 @@ a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 .terms a{overflow-wrap:break-word}
 .dl a{font-size:10.5pt}
 }
-/* Ajustes SCAPI */
+/* Ajustes RMA360° */
 .map .m img{width:100%;height:100%;object-fit:cover;display:block}
 /* Textos largos: bajan de renglón en lugar de encimarse con el campo de al lado */
 .title{align-items:stretch}

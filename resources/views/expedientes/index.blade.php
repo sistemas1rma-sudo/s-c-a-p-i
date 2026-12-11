@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Expedientes — SCAPI')
+@section('title', 'Expedientes — RMA360°')
 @section('header_title', 'Gestión de Expedientes Inmobiliarios')
 
 @section('content')

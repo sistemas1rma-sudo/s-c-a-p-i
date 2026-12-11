@@ -55,10 +55,12 @@ class LandingTest extends TestCase
         $this->actingAs($this->usuario('asesor'))->get(route('marketing.landings.index'))->assertForbidden();
         $this->actingAs($this->usuario('asesor'))->get(route('marketing.flyers.index'))->assertForbidden();
         $mkt = $this->usuario('marketing');
-        $this->actingAs($mkt)->get(route('marketing.landings.index'))->assertOk();
+        $this->actingAs($mkt)->get(route('marketing.landings.index'))->assertOk()
+            ->assertSee('RMA Landing Studio')->assertSee('RMA FlyerExpress')->assertSee('RMA360°')->assertDontSee('SCAPI');
         $this->actingAs($mkt)->get(route('marketing.landings.create'))->assertOk()->assertSee('heic-to-1.6.7.js', false);
         $this->actingAs($mkt)->get(route('marketing.landings.prospectos'))->assertOk();
-        $this->actingAs($mkt)->get(route('marketing.flyers.index'))->assertOk()->assertSee('Descargar PNG');
+        $this->actingAs($mkt)->get(route('marketing.flyers.index'))->assertOk()->assertSee('Descargar PNG')
+            ->assertSee(json_encode(asset('img/rma-serif-blanco.png')), false);
         $this->actingAs($this->usuario('gerencia'))->get(route('marketing.landings.index'))->assertOk();
     }
 
@@ -89,6 +91,10 @@ class LandingTest extends TestCase
             ->assertSee('$17,500 MXN')
             ->assertSee('Incluye mantenimiento')
             ->assertSee('youtube-nocookie.com/embed/R8Ymlo8hRHc', false)
+            ->assertSee('img/rma-serif-blanco.png', false)
+            ->assertSee('href="https://rmainmobiliaria.com.mx/"', false)
+            ->assertSee('href="https://propiedades.rmainmobiliaria.com.mx/Simulador/"', false)
+            ->assertSee('Catálogo')->assertSee('Simulador')
             ->assertSee('https://wa.me/524424229512', false)
             ->assertSee('Descargar ficha técnica')
             ->assertSee('fonts/rma/rma-tipografia.css', false)

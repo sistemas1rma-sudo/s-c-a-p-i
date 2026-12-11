@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Landing Pages — Marketing RMA')
-@section('header_title', 'Landing Pages de propiedades')
+@section('title', 'RMA Landing Studio — RMA360°')
+@section('header_title', 'RMA Landing Studio')
 
 @section('content')
     <div class="grid lg:grid-cols-3 gap-5 mb-6">
