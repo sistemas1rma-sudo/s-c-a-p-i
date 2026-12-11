@@ -8,7 +8,7 @@
         <div class="px-6 py-4 bg-[#1C2020] text-white border-b-4 border-[#CCB203] flex flex-wrap gap-3 justify-between items-center">
             <div>
                 <h3 class="font-bold text-base">Prospectos</h3>
-                <p class="text-xs text-[#B8AD62]">Registrados desde el formulario de cada landing (incluidas las exportadas a Hostinger).</p>
+                <p class="text-xs text-[#B8AD62]">Histórico del formulario anterior (desactivado). Los nuevos interesados llegan por WhatsApp y se registran en IncrementaCRM.</p>
             </div>
             <div class="flex flex-wrap gap-2 items-center">
                 <form method="GET" action="{{ route('marketing.landings.prospectos') }}">

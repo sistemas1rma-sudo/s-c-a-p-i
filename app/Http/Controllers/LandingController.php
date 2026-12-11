@@ -14,7 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Creador de landing pages de Marketing (antes "RMA Landing Studio" en Netlify + Supabase).
- * Las landings se publican en /p/{slug}; los prospectos se guardan en landing_leads.
+ * Las landings se publican en /p/{slug}; los clics de WhatsApp se registran en IncrementaCRM
+ * (landing_leads conserva los prospectos del formulario anterior).
  */
 class LandingController extends Controller
 {
@@ -144,7 +145,7 @@ class LandingController extends Controller
 
     /**
      * Descarga la landing como ZIP para subirla a Hostinger u otro hosting.
-     * El formulario envía los prospectos a RMA360°, así que la landing queda publicada.
+     * Los clics de WhatsApp se registran directo en IncrementaCRM desde la landing.
      */
     public function exportar(Landing $landing)
     {
@@ -203,9 +204,8 @@ class LandingController extends Controller
             'Landing: ' . $landing->nombre,
             '',
             '1. Sube y descomprime todos los archivos en la carpeta web de Hostinger (public_html o una subcarpeta).',
-            '2. Abre index.html mediante HTTPS y prueba el formulario.',
-            '3. Los prospectos se guardan en RMA360° (' . url('/') . '), en Marketing > Prospectos de landings.',
-            '   La landing debe seguir PUBLICADA en RMA360° para que el formulario funcione.',
+            '2. Abre index.html mediante HTTPS y prueba los botones de WhatsApp.',
+            '3. Cada clic de WhatsApp (propiedad, Catálogo y Simulador) se registra en IncrementaCRM.',
             '4. Si cambias la landing en RMA360°, vuelve a descargar el ZIP y reemplaza los archivos.',
             '',
             'YouTube, Google Maps y el píxel de Meta requieren conexión a internet.',
@@ -278,7 +278,6 @@ class LandingController extends Controller
             'pdfGlobal' => array_key_exists('pdf_global', $recursos) ? $recursos['pdf_global'] : $landing->urlArchivo($landing->pdf_global),
             'logo' => $recursos['logo'] ?? asset(config('rma.logo_serif')),
             'fuentes' => $recursos['fuentes'] ?? asset('fonts/rma/rma-tipografia.css'),
-            'apiProspectos' => route('landings.prospecto', $landing->slug),
         ];
     }
 

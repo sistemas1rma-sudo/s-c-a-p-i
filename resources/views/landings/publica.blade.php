@@ -6,6 +6,37 @@
     $precio = $l->precioPrincipal();
     $dinero = fn ($n) => '$' . number_format((float) $n, 0) . ' MXN';
     $direccionMapa = urlencode($rma['direccion'] . ', México');
+
+    // WhatsApp + IncrementaCRM (reemplaza al formulario de prospectos)
+    $operacion = $l->esRenta() ? 'Renta' : 'Venta';
+    $precioTexto = $precio ? $dinero($precio) : 'Precio a consultar';
+    $waNumero = preg_replace('/\D/', '', (string) $l->whatsapp);
+    $waEnlace = fn (string $mensaje) => 'https://wa.me/' . $waNumero . '?text=' . rawurlencode($mensaje);
+    $acciones = [
+        'propiedad' => [
+            'mensaje' => "Hola, me interesa esta propiedad: {$l->nombre}. {$operacion}: {$precioTexto}. Referencia: {$l->slug}. Me gustaría recibir más información.",
+            'interes' => "{$l->nombre} | {$operacion} | {$precioTexto}",
+            'origen' => 'clic WhatsApp',
+        ],
+        'catalogo' => [
+            'mensaje' => $rma['mensajes_whatsapp']['catalogo'],
+            'interes' => 'Catálogo de propiedades',
+            'origen' => 'clic Catálogo',
+            'destino' => $rma['catalogo_url'],
+            'nombre' => 'catálogo',
+        ],
+        'simulador' => [
+            'mensaje' => $rma['mensajes_whatsapp']['simulador'],
+            'interes' => 'Simulador de crédito hipotecario',
+            'origen' => 'clic Simulador',
+            'destino' => $rma['simulador_url'],
+            'nombre' => 'simulador',
+        ],
+    ];
+    foreach ($acciones as $clave => $accion) {
+        $acciones[$clave]['wa'] = $waEnlace($accion['mensaje']);
+    }
+    $crmUrl = $rma['incrementa_form_url'] ?? null;
     $propiedad = [
         'slug' => $l->slug,
         'name' => $l->nombre,
@@ -62,6 +93,18 @@ header .rma-brand{display:block;width:auto;height:88px;max-width:78vw;object-fit
 .enlaces-rma .simulador{background:#fafafa;color:#111;border:1.5px solid #fafafa}
 .enlaces-rma .simulador:hover{background:transparent;color:#fafafa}
 @media(max-width:740px){.enlaces-rma{flex-direction:column;align-items:stretch;padding:22px 6px 4px}.enlaces-rma a{min-width:0;width:100%}}
+/* WhatsApp: botón principal y avisos */
+.wa-cta{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px auto 44px;text-align:center}
+.btn-wa{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:min(100%,460px);min-height:64px;padding:16px 28px;border-radius:40px;background:#25D366;color:#fff;font:800 19px var(--rma-font-principal);letter-spacing:.2px;box-shadow:0 10px 30px #25d36659;transition:transform .15s,background .2s;animation:wa-pulso 2.4s ease-in-out infinite}
+.btn-wa:hover{background:#1ebe5b;transform:translateY(-2px)}
+.btn-wa svg{width:28px;height:28px;flex:none}
+.wa-cta small{color:#aaa;font-size:13px}
+@keyframes wa-pulso{0%,100%{box-shadow:0 10px 30px #25d36659,0 0 0 0 #25d36655}50%{box-shadow:0 10px 30px #25d36659,0 0 0 12px #25d36600}}
+@media(prefers-reduced-motion:reduce){.btn-wa{animation:none}}
+@media(max-width:740px){.wa-cta{margin:2px auto 30px}.btn-wa{font-size:17px;min-height:58px;padding:14px 20px}}
+.layout{display:block}.layout>div{max-width:920px;margin:0 auto}
+.wa-aviso{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:40;max-width:calc(100% - 120px);background:#fff;color:#111;padding:12px 18px;border-radius:10px;font:600 14px var(--rma-font-principal);box-shadow:0 8px 28px #0007;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
+.wa-aviso.visible{opacity:1;transform:translate(-50%,0)}
 .aviso-preview{position:sticky;top:0;z-index:30;background:#cdb303;color:#111;text-align:center;font:600 13px var(--rma-font-principal);padding:8px 12px}
 .cookies{position:fixed;bottom:22px;left:15px;max-width:calc(100% - 110px);z-index:20;padding:12px 14px;background:#fff;color:#111;border:0;border-radius:8px;font:600 13px var(--rma-font-principal);box-shadow:0 5px 20px #0006}
 
@@ -69,7 +112,7 @@ header .rma-brand{display:block;width:auto;height:88px;max-width:78vw;object-fit
 </head>
 <body>
 @if($esVistaPrevia)
-  <div class="aviso-preview">Vista previa {{ $l->publicada ? '' : '· BORRADOR (no visible al público)' }} · el formulario no registra prospectos</div>
+  <div class="aviso-preview">Vista previa {{ $l->publicada ? '' : '· BORRADOR (no visible al público)' }} · los clics de WhatsApp no se registran en IncrementaCRM</div>
 @endif
 <header><img class="rma-brand" src="{{ $logo }}" alt="RMA Inmobiliaria"></header>
 <main>
@@ -83,13 +126,17 @@ header .rma-brand{display:block;width:auto;height:88px;max-width:78vw;object-fit
       <p id="location">{{ $l->ubicacion }}</p>
       <div class="hero-price">{{ $precio ? $dinero($precio) : 'Consultar' }}</div>
       @if($l->nota_precio)<p>{{ $l->nota_precio }}</p>@endif
-      <a class="hero-cta" href="#registro">Agenda tu visita ↗</a>
+      <a class="hero-cta rma-wa" data-accion="propiedad" href="{{ $acciones['propiedad']['wa'] }}" target="_blank" rel="noopener noreferrer">Agenda tu visita ↗</a>
     </div>
     <span class="count" id="count"></span>
     <button type="button" class="pause" id="pause" aria-label="Pausar carrusel">Ⅱ</button>
   </section>
   <div class="gallery-heading"><span>Explora la propiedad</span><small>Toca una foto para ampliar</small></div>
   <div class="thumbs" id="thumbs" aria-label="Ampliar fotografías"></div>
+  <div class="wa-cta">
+    <a class="btn-wa rma-wa" data-accion="propiedad" href="{{ $acciones['propiedad']['wa'] }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Me interesa esta propiedad</a>
+    <small>Te atiende un asesor de RMA por WhatsApp.</small>
+  </div>
 
   <div class="layout">
     <div>
@@ -122,26 +169,6 @@ header .rma-brand{display:block;width:auto;height:88px;max-width:78vw;object-fit
       @endif
     </div>
 
-    <aside class="formcard" id="registro">
-      <span class="eyebrow">Atención personalizada</span>
-      <h2>Agenda tu visita.</h2>
-      <p>Déjanos tus datos y un asesor de RMA te ayudará a conocer esta propiedad.</p>
-      <form id="lead" accept-charset="utf-8" novalidate>
-        <label for="first_name">Nombre(s)</label>
-        <input id="first_name" name="nombre" autocomplete="given-name" placeholder="Tu nombre" required maxlength="100">
-        <label for="last_name">Apellidos</label>
-        <input id="last_name" name="apellidos" autocomplete="family-name" placeholder="Tus apellidos" required maxlength="100">
-        <label for="phone">Número de WhatsApp</label>
-        <input id="phone" name="telefono" type="tel" autocomplete="tel" placeholder="442 123 4567" required minlength="10" maxlength="20" inputmode="tel">
-        <label for="email">Correo electrónico</label>
-        <input id="email" name="email" type="email" autocomplete="email" placeholder="nombre@correo.com" required maxlength="150">
-        <input class="hp" name="empresa" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="consent"><input type="checkbox" name="consentimiento" value="1" required><span>Autorizo a RMA Inmobiliaria a contactarme por WhatsApp para brindarme información sobre este inmueble.</span></label>
-        <button class="btn" type="submit">Solicitar información ↗</button>
-        <p class="muted" style="font-size:11px">Tu solicitud se enviará a nuestro equipo de marketing. <a href="{{ $rma['terminos_url'] }}" target="_blank" rel="noopener" style="text-decoration:underline">Términos y condiciones</a>.</p>
-        <p id="form-status" role="status" aria-live="polite"></p>
-      </form>
-    </aside>
   </div>
 
   @if($l->video)
@@ -150,13 +177,13 @@ header .rma-brand{display:block;width:auto;height:88px;max-width:78vw;object-fit
     <h2>Imagínate viviendo aquí.</h2>
     <p>Descubre cada espacio en video.</p>
     <iframe id="video" loading="lazy" src="https://www.youtube-nocookie.com/embed/{{ $l->video }}" title="Recorrido de la propiedad" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-    <a class="btn" href="#registro">Quiero conocer la propiedad</a>
+    <a class="btn rma-wa" data-accion="propiedad" href="{{ $acciones['propiedad']['wa'] }}" target="_blank" rel="noopener noreferrer">Quiero conocer la propiedad</a>
   </section>
   @endif
 
   <nav class="enlaces-rma" aria-label="Más de RMA Inmobiliaria">
-    <a class="catalogo" href="{{ $rma['catalogo_url'] }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Catálogo</a>
-    <a class="simulador" href="{{ $rma['simulador_url'] }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>Simulador</a>
+    <a class="catalogo rma-wa" data-accion="catalogo" href="{{ $acciones['catalogo']['wa'] }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Catálogo</a>
+    <a class="simulador rma-wa" data-accion="simulador" href="{{ $acciones['simulador']['wa'] }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>Simulador</a>
   </nav>
 </main>
 
@@ -179,14 +206,27 @@ header .rma-brand{display:block;width:auto;height:88px;max-width:78vw;object-fit
   <div class="copyright">RMA Inmobiliaria · <a href="{{ $rma['sitio_url'] }}">Sitio oficial</a> · <a href="{{ $rma['terminos_url'] }}">Términos y condiciones</a></div>
 </footer>
 
-<a href="https://wa.me/{{ $l->whatsapp }}" class="floating" target="_blank" rel="noopener" aria-label="Contactar a RMA por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.224-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.447-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.372-.01-.57-.01-.198 0-.52.074-.792.372-.273.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.199 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.626.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.04 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.252c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.9 9.83 9.83 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884M20.452 3.48A11.82 11.82 0 0 0 12.04 0C5.48 0 .14 5.34.137 11.9c0 2.097.548 4.144 1.588 5.948L.037 24l6.297-1.652a11.88 11.88 0 0 0 5.702 1.453h.005c6.56 0 11.898-5.34 11.901-11.9a11.82 11.82 0 0 0-3.49-8.421"/></svg></a>
+<a href="{{ $acciones['propiedad']['wa'] }}" class="floating rma-wa" data-accion="propiedad" target="_blank" rel="noopener noreferrer" aria-label="Contactar a RMA por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.224-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.447-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.372-.01-.57-.01-.198 0-.52.074-.792.372-.273.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.199 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.626.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.04 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.252c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.9 9.83 9.83 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884M20.452 3.48A11.82 11.82 0 0 0 12.04 0C5.48 0 .14 5.34.137 11.9c0 2.097.548 4.144 1.588 5.948L.037 24l6.297-1.652a11.88 11.88 0 0 0 5.702 1.453h.005c6.56 0 11.898-5.34 11.901-11.9a11.82 11.82 0 0 0-3.49-8.421"/></svg></a>
 
 <dialog id="light"><div class="lightcontrols"><button id="lprev" aria-label="Foto anterior">‹</button><span id="lcount"></span><button id="lnext" aria-label="Foto siguiente">›</button><button id="close" aria-label="Cerrar">✕</button></div><img id="large" alt="Fotografía ampliada del inmueble"></dialog>
+
+<p class="wa-aviso" id="wa-aviso" role="status" aria-live="polite"></p>
+@if($crmUrl)
+{{-- IncrementaCRM: registro de clics de WhatsApp (formulario oculto, se envía a un iframe) --}}
+<iframe name="rmaCrmFrame" title="Envío CRM" hidden></iframe>
+<form action="{{ $crmUrl }}" method="post" id="ClientWebFormForm" accept-charset="utf-8" target="rmaCrmFrame" hidden>
+<input type="hidden" name="_method" value="POST">
+<input type="hidden" name="data[Client][first_name]" value="">
+<input type="hidden" name="data[Client][last_name]" value="">
+<input type="hidden" name="data[Client][cellphone]" value="">
+<input type="hidden" name="data[Client][cual_es_la_propiedad_que_te_intereso_mas]" id="ClientCualEsLaPropiedadQueTeInteresoMas_" value="">
+</form>
+@endif
 
 <script>
 (() => {
 const P = @json($propiedad);
-const API = @json($apiProspectos);
+const ACCIONES = @json($acciones);
 const VISTA_PREVIA = @json($esVistaPrevia);
 const PIXEL = @json($modo !== 'vista_previa' && $l->pixel ? $l->pixel : null);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -229,31 +269,44 @@ $('close').onclick = () => $('light').close();
 $('light').addEventListener('close', start);
 document.addEventListener('keydown', e => { if ($('light').open && ['ArrowLeft', 'ArrowRight'].includes(e.key)) { li += e.key === 'ArrowLeft' ? -1 : 1; showLight(); } });
 
-// Formulario de prospectos → RMA360° (también desde la landing exportada a Hostinger)
-const form = $('lead'), btn = form.querySelector('button[type=submit]'), estado = $('form-status');
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  const tel = $('phone').value.replace(/\D/g, '');
-  $('phone').setCustomValidity(tel.length < 10 || tel.length > 15 ? 'Introduce un número válido de 10 a 15 dígitos.' : '');
-  if (!form.reportValidity()) return;
-  if (VISTA_PREVIA) { estado.textContent = 'Vista previa: no se envían prospectos.'; return; }
-  btn.disabled = true; btn.textContent = 'Enviando…'; estado.textContent = 'Enviando solicitud…';
-  try {
-    const datos = new URLSearchParams(new FormData(form));
-    datos.set('telefono', tel);
-    const r = await fetch(API, { method: 'POST', body: datos, headers: { Accept: 'application/json' } });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || 'No se pudo guardar. Intenta nuevamente.');
-    estado.textContent = '¡Gracias! Recibimos tu solicitud.';
-    form.reset();
-    if (window.fbq) fbq('track', 'Lead');
-  } catch (err) {
-    estado.textContent = err.message || 'No se pudo enviar. Revisa tu conexión e intenta nuevamente.';
-  } finally {
-    btn.disabled = false; btn.textContent = 'Solicitar información ↗';
+// WhatsApp + IncrementaCRM: cada clic abre WhatsApp y registra el interés en el CRM.
+// Catálogo y Simulador: primero se inicia la conversación y después se abre su página.
+const crmForm = $('ClientWebFormForm'), crmCampo = $('ClientCualEsLaPropiedadQueTeInteresoMas_');
+const avisoWa = $('wa-aviso'); let avisoTimer, ultimoClic = {}, redirigiendo = false;
+function aviso(texto, ms = 4500) {
+  avisoWa.textContent = texto; avisoWa.classList.add('visible');
+  clearTimeout(avisoTimer); avisoTimer = setTimeout(() => avisoWa.classList.remove('visible'), ms);
+}
+function registrarCRM(acc) {
+  if (VISTA_PREVIA || !crmForm) return false;
+  const url = new URL(location.href), utm = url.searchParams.get('utm_campaign');
+  const pagina = url.protocol === 'file:' ? url.href : url.origin + url.pathname;
+  crmCampo.value = [acc.interes, 'Ref: ' + P.slug, 'Landing: ' + P.name, 'URL: ' + pagina, 'Origen: ' + acc.origen, utm ? 'Campaña: ' + utm : '']
+    .filter(Boolean).join(' | ');
+  try { crmForm.submit(); return true; } catch (err) { return false; }
+}
+document.querySelectorAll('.rma-wa').forEach(a => a.addEventListener('click', () => {
+  const clave = a.dataset.accion, acc = ACCIONES[clave];
+  if (!acc) return;
+  // El enlace abre WhatsApp en otra pestaña; esta página se queda para enviar el registro
+  let enviado = false;
+  if (Date.now() - (ultimoClic[clave] || 0) > 5000) { ultimoClic[clave] = Date.now(); enviado = registrarCRM(acc); }
+  if (window.fbq) fbq('track', 'Contact');
+  if (!acc.destino) { aviso('Abriendo WhatsApp…'); return; }
+  if (redirigiendo) return;
+  redirigiendo = true;
+  aviso('Abriendo WhatsApp… en un momento te llevamos al ' + acc.nombre + '.', 6000);
+  // Sale de la landing cuando el CRM respondió (máx. 2.5 s) y el aviso se alcanzó a leer (mín. 1.2 s)
+  const inicio = Date.now();
+  const ir = () => setTimeout(() => { location.href = acc.destino; }, Math.max(0, 1200 - (Date.now() - inicio)));
+  if (enviado) {
+    const marco = document.querySelector('iframe[name=rmaCrmFrame]');
+    const t = setTimeout(ir, 2500);
+    marco.addEventListener('load', () => { clearTimeout(t); ir(); }, { once: true });
+  } else {
+    ir();
   }
-});
-$('phone').oninput = () => $('phone').setCustomValidity('');
+}));
 
 // Píxel de Meta: solo después de aceptar la medición
 if (PIXEL) {
