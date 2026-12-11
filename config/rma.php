@@ -17,6 +17,16 @@ return [
     'email_marketing' => 'mkt@rmainmobiliaria.com.mx',
     'youtube_url' => 'https://www.youtube.com/@rmainmobiliaria',
     'sitio_url' => 'https://www.rmainmobiliaria.com.mx/',
+    // IncrementaCRM: formulario web que registra cada clic de WhatsApp de las landings.
+    // Déjalo vacío en .env (INCREMENTA_CRM_FORM_URL=) para desactivar el registro.
+    'incrementa_form_url' => env('INCREMENTA_CRM_FORM_URL', 'https://incrementacrm.com/api/widget/web-form/d5ffabbf01234f67d1adb49be46204ea33ef3ddf'),
+
+    // Mensajes fijos de WhatsApp de los botones Catálogo y Simulador de las landings
+    'mensajes_whatsapp' => [
+        'catalogo' => '¡Hola! Me gustaría recibir el catálogo de propiedades disponibles y conocer las opciones que tienen para mí.',
+        'simulador' => '¡Hola! Me gustaría realizar una simulación de crédito hipotecario para conocer mi capacidad de compra y las opciones de financiamiento disponibles.',
+    ],
+
     // Botones de la landing (sección inferior)
     'catalogo_url' => 'https://rmainmobiliaria.com.mx/',
     'simulador_url' => 'https://propiedades.rmainmobiliaria.com.mx/Simulador/',

@@ -92,8 +92,8 @@ class LandingTest extends TestCase
             ->assertSee('Incluye mantenimiento')
             ->assertSee('youtube-nocookie.com/embed/R8Ymlo8hRHc', false)
             ->assertSee('img/rma-serif-blanco.png', false)
-            ->assertSee('href="https://rmainmobiliaria.com.mx/"', false)
-            ->assertSee('href="https://propiedades.rmainmobiliaria.com.mx/Simulador/"', false)
+            ->assertSee(json_encode('https://rmainmobiliaria.com.mx/'), false)
+            ->assertSee(json_encode('https://propiedades.rmainmobiliaria.com.mx/Simulador/'), false)
             ->assertSee('Catálogo')->assertSee('Simulador')
             ->assertSee('https://wa.me/524424229512', false)
             ->assertSee('Descargar ficha técnica')
@@ -176,7 +176,7 @@ class LandingTest extends TestCase
             ->assertSee(trim(json_encode($ficha->urlFoto($ficha->fotos[0])), '"'), false);
     }
 
-    public function test_formulario_publico_registra_prospecto_con_cors_y_protecciones(): void
+    public function test_botones_whatsapp_registran_en_incrementa_y_formulario_viejo_esta_cerrado(): void
     {
         Storage::fake('local');
         $mkt = $this->usuario('marketing');
@@ -184,35 +184,40 @@ class LandingTest extends TestCase
         $landing = Landing::firstOrFail();
         auth()->logout();
 
+        $mensaje = 'Hola, me interesa esta propiedad: Zibatá · Iolita II. Renta: $17,500 MXN. Referencia: zibata-iolita. Me gustaría recibir más información.';
+        $html = $this->get('/p/zibata-iolita')->assertOk()
+            // Sin formulario de prospectos
+            ->assertDontSee('id="lead"', false)
+            ->assertDontSee('Solicitar información')
+            // Botón verde debajo de "Explora la propiedad", con el mensaje de esta landing
+            ->assertSee('Me interesa esta propiedad')
+            ->assertSee('https://wa.me/524424229512?text=' . rawurlencode($mensaje), false)
+            // Catálogo y Simulador: mensajes fijos y destino después de WhatsApp
+            ->assertSee('https://wa.me/524424229512?text=' . rawurlencode(config('rma.mensajes_whatsapp.catalogo')), false)
+            ->assertSee('https://wa.me/524424229512?text=' . rawurlencode(config('rma.mensajes_whatsapp.simulador')), false)
+            ->assertSee(json_encode('https://rmainmobiliaria.com.mx/'), false)
+            ->assertSee(json_encode('https://propiedades.rmainmobiliaria.com.mx/Simulador/'), false)
+            // Formulario oculto de IncrementaCRM
+            ->assertSee('action="https://incrementacrm.com/api/widget/web-form/d5ffabbf01234f67d1adb49be46204ea33ef3ddf"', false)
+            ->assertSee('name="data[Client][cual_es_la_propiedad_que_te_intereso_mas]"', false)
+            ->getContent();
+        $this->assertLessThan(strpos($html, 'class="btn-wa'), strpos($html, 'Explora la propiedad'));
+
+        // Vista previa: avisa que no se registra en el CRM
+        $this->actingAs($mkt)->get(route('marketing.landings.vista_previa', $landing))->assertOk()
+            ->assertSee('no se registran en IncrementaCRM');
+        auth()->logout();
+
+        // El endpoint del formulario anterior ya no guarda nada (incluye landings exportadas antes)
         $url = route('landings.prospecto', $landing->slug);
-        $datos = ['nombre' => 'Ana', 'apellidos' => 'López', 'telefono' => '442 123 4567', 'email' => 'Ana@Correo.mx', 'consentimiento' => '1'];
-
-        // Sin token CSRF y desde otro dominio (landing exportada a Hostinger)
+        $datos = ['nombre' => 'Ana', 'apellidos' => 'López', 'telefono' => '442 123 4567', 'email' => 'ana@correo.mx', 'consentimiento' => '1'];
         $this->withHeaders(['Origin' => 'https://www.rmainmobiliaria.com.mx', 'Accept' => 'application/json'])
-            ->post($url, $datos)
-            ->assertCreated()
-            ->assertHeader('Access-Control-Allow-Origin', '*');
+            ->post($url, $datos)->assertStatus(410)->assertHeader('Access-Control-Allow-Origin', '*');
+        $this->options($url)->assertNoContent();
+        $this->assertSame(0, LandingLead::count());
 
-        $lead = LandingLead::firstOrFail();
-        $this->assertSame($landing->id, $lead->landing_id);
-        $this->assertSame('4421234567', $lead->telefono);
-        $this->assertSame('ana@correo.mx', $lead->email);
-        $this->assertTrue($lead->consentimiento);
-        $this->assertSame('Renta', $lead->operacion);
-
-        $this->post($url, array_merge($datos, ['telefono' => '12']), ['Accept' => 'application/json'])->assertStatus(422);
-        $this->post($url, array_merge($datos, ['consentimiento' => null]), ['Accept' => 'application/json'])->assertStatus(422);
-        $this->post($url, array_merge($datos, ['empresa' => 'bot']), ['Accept' => 'application/json'])->assertOk();
-        $this->options($url)->assertNoContent()->assertHeader('Access-Control-Allow-Origin', '*');
-        $this->assertSame(1, LandingLead::count());
-
-        // Landing en borrador: no recibe prospectos
-        $landing->update(['nombre' => $landing->nombre]);
-        $landing->publicada = false;
-        $landing->save();
-        $this->post($url, $datos, ['Accept' => 'application/json'])->assertNotFound();
-
-        // Marketing ve el prospecto y lo exporta en CSV (sin fórmulas)
+        // Los prospectos históricos siguen visibles y exportables (sin fórmulas en CSV)
+        LandingLead::create(['landing_id' => $landing->id, 'landing_slug' => $landing->slug, 'nombre' => 'Ana', 'apellidos' => 'López', 'email' => 'ana@correo.mx', 'telefono' => '4421234567']);
         LandingLead::create(['landing_id' => $landing->id, 'landing_slug' => $landing->slug, 'nombre' => '=HYPERLINK("x")', 'telefono' => '4420000000']);
         $this->actingAs($mkt)->get(route('marketing.landings.prospectos'))->assertOk()->assertSee('Ana López');
         $csv = $this->actingAs($mkt)->get(route('marketing.landings.prospectos_csv'))->assertOk()->getContent();
@@ -242,7 +247,8 @@ class LandingTest extends TestCase
         $this->assertNotFalse($zip->locateName('LEEME.txt'));
         $this->assertStringContainsString(json_encode('./assets/foto-1.jpg'), $html);
         $this->assertStringContainsString('./assets/fonts/rma-tipografia.css', $html);
-        $this->assertStringContainsString(json_encode(route('landings.prospecto', $landing->slug)), $html);
+        $this->assertStringContainsString('incrementacrm.com/api/widget/web-form/', $html);
+        $this->assertStringContainsString('Me interesa esta propiedad', $html);
         $zip->close();
     }
 
